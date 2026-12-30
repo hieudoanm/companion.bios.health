@@ -1,0 +1,33 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "BIOS Companion",
+  "version": "0.0.1",
+  "identifier": "com.github.hieudoanm.companionbios",
+  "build": {
+    "frontendDist": "../../web/dist",
+    "devUrl": "http://localhost:5173",
+    "beforeDevCommand": "cd ../../web && pnpm dev",
+    "beforeBuildCommand": "cd ../../web && pnpm build"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "BIOS Companion",
+        "width": 1440,
+        "height": 960,
+        "minWidth": 1100,
+        "minHeight": 720
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src 'self' http://127.0.0.1:8000; img-src 'self' data:"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "category": "Science",
+    "shortDescription": "Local-first VNS neural dosing workbench",
+    "longDescription": "Independent local-first research workbench for vagus nerve stimulation data, cardiac responses, neural biomarkers, and dose-response optimization."
+  }
+}

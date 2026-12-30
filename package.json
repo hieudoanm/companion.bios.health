@@ -1,0 +1,39 @@
+{
+  "name": "@bios-companion/workspace",
+  "version": "0.0.1",
+  "private": true,
+  "description": "BIOS Companion \u2014 open local-first VNS neural dosing workbench",
+  "license": "MIT",
+  "author": {
+    "name": "hieudoanm",
+    "email": "hieu.doan.professional@gmail.com",
+    "url": "https://hieudoanm.github.io"
+  },
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": "26.15.1"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
+    "format": "prettier --write .",
+    "prepare": "husky || true",
+    "test:python": "make python-test",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && make python-test"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "husky": "9.1.7",
+    "lint-staged": "17.7.1",
+    "prettier": "3.10.3",
+    "prettier-plugin-tailwindcss": "0.8.1",
+    "turbo": "2.11.18"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx,mjs,cjs,json,jsonc,md,mdx,css,scss,html,yml,yaml}": "prettier --cache --write"
+  }
+}

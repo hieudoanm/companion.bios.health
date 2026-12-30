@@ -1,0 +1,48 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bios-api"
+version = "0.0.1"
+description = "Local FastAPI analysis service for BIOS Companion"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+  "bioscore",
+  "biosdata",
+  "fastapi>=0.115",
+  "numpy>=2.0",
+  "pydantic>=2.0",
+  "uvicorn>=0.30",
+]
+
+[project.scripts]
+bios-api = "bios_api.main:run"
+
+[dependency-groups]
+dev = [
+  "httpx>=0.28",
+  "pytest>=8.0",
+  "ruff>=0.9",
+  "pyright>=1.1",
+]
+
+[tool.uv.sources]
+bioscore = { path = "../../libs/python/bioscore", editable = true }
+biosdata = { path = "../../libs/python/biosdata", editable = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bios_api"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]

@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+*.egg-info/
+.mypy_cache/
+.pyright/
+
+# Node
+node_modules/
+.turbo/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+pnpm-debug.log*
+
+# Rust
+target/
+**/*.rs.bk
+*.profraw
+*.profdata
+
+# Data/cache
+.cache/
+data/raw/
+data/derived/
+*.h5
+*.hdf5
+
+# OS/editors
+.DS_Store
+.idea/
+.vscode/
+
+# Tests
+playwright-report/
+test-results/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+*.log

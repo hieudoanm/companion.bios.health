@@ -1,0 +1,93 @@
+"""Demo dataset analysis helpers."""
+
+from functools import lru_cache
+
+import numpy as np
+from bioscore.dosing import ResponseMatrix, ResponseObservation, build_response_matrix
+from bioscore.ecg import analyze_ecg_response
+from bioscore.neural import analyze_evoked_response
+from biosdata.synthetic import SyntheticTrial, generate_demo_trials
+
+from bios_api.models import ECGAnalysisModel, NeuralResponseModel, TrialSummary
+
+
+def analyze_trial(trial: SyntheticTrial) -> TrialSummary:
+    ecg = analyze_ecg_response(
+        trial.ecg,
+        trial.sample_rate_hz,
+        trial.stimulation_onset_s,
+    )
+    neural = analyze_evoked_response(
+        trial.neural,
+        trial.sample_rate_hz,
+        trial.stimulation_onset_s,
+    )
+    return TrialSummary(
+        subject_id=trial.subject_id,
+        trial_id=trial.trial_id,
+        frequency_hz=trial.frequency_hz,
+        current_ma=trial.current_ma,
+        sample_rate_hz=trial.sample_rate_hz,
+        stimulation_onset_s=trial.stimulation_onset_s,
+        ecg_analysis=ECGAnalysisModel(
+            r_peaks=ecg.r_peaks,
+            instantaneous_rate_bpm=ecg.instantaneous_rate_bpm,
+            pre_rate_bpm=ecg.pre_rate_bpm,
+            post_rate_bpm=ecg.post_rate_bpm,
+            delta_bpm=ecg.delta_bpm,
+            relative_delta=ecg.relative_delta,
+            minimum_rate_bpm=ecg.minimum_rate_bpm,
+            maximum_rate_bpm=ecg.maximum_rate_bpm,
+            peak_count=ecg.peak_count,
+        ),
+        neural_analysis=NeuralResponseModel(
+            amplitude=neural.amplitude,
+            latency_ms=neural.latency_ms,
+            baseline_mean=neural.baseline_mean,
+            baseline_std=neural.baseline_std,
+            signal_to_baseline=neural.signal_to_baseline,
+            window_start_ms=neural.window_start_ms,
+            window_end_ms=neural.window_end_ms,
+        ),
+    )
+
+
+@lru_cache(maxsize=1)
+def trial_summaries() -> tuple[TrialSummary, ...]:
+    return tuple(analyze_trial(trial) for trial in generate_demo_trials())
+
+
+def find_trial(trial_id: str) -> SyntheticTrial | None:
+    for trial in generate_demo_trials():
+        if trial.trial_id == trial_id:
+            return trial
+    return None
+
+
+def find_summary(trial_id: str) -> TrialSummary | None:
+    for summary in trial_summaries():
+        if summary.trial_id == trial_id:
+            return summary
+    return None
+
+
+def dose_response_matrix() -> ResponseMatrix:
+    observations = [
+        ResponseObservation(
+            frequency_hz=summary.frequency_hz,
+            current_ma=summary.current_ma,
+            cardiac_response_bpm=summary.ecg_analysis.delta_bpm,
+            neural_response=summary.neural_analysis.amplitude,
+            subject_id=summary.subject_id,
+            trial_id=summary.trial_id,
+        )
+        for summary in trial_summaries()
+    ]
+    return build_response_matrix(observations)
+
+
+def downsample(values: np.ndarray, maximum_points: int = 1_500) -> tuple[np.ndarray, bool]:
+    if values.size <= maximum_points:
+        return values, False
+    stride = int(np.ceil(values.size / maximum_points))
+    return values[::stride], True
