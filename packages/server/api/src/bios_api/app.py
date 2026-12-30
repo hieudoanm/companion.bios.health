@@ -37,7 +37,11 @@ def create_app() -> FastAPI:
     )
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["http://localhost:5173", "http://127.0.0.1:5173", "tauri://localhost"],
+        allow_origins=[
+            "http://localhost:1420",
+            "http://127.0.0.1:1420",
+            "tauri://localhost",
+        ],
         allow_credentials=False,
         allow_methods=["GET", "POST"],
         allow_headers=["*"],

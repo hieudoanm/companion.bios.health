@@ -1,4 +1,4 @@
-.PHONY: install dev lint typecheck test build python-test api web
+.PHONY: install dev lint typecheck test build python-test api app web screenshots
 
 install:
 	pnpm install
@@ -26,5 +26,10 @@ python-test:
 api:
 	cd packages/server/api && uv run bios-api
 
-web:
-	cd packages/apps/web && pnpm dev
+app:
+	cd packages/apps/cross/tauri && pnpm dev
+
+web: app
+
+screenshots:
+	pnpm screenshots

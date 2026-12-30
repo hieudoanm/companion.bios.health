@@ -22,7 +22,8 @@
     "format": "prettier --write .",
     "prepare": "husky || true",
     "test:python": "make python-test",
-    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && make python-test"
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && make python-test",
+    "screenshots": "pnpm --filter @bios-companion/landing e2e:screenshots && pnpm --filter @bios-companion/tauri e2e:screenshots"
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",

@@ -54,7 +54,7 @@ jobs:
           uv run pytest
 
   node:
-    name: Web and landing quality
+    name: Workbench and landing quality
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -80,9 +80,34 @@ jobs:
       - name: Build
         run: pnpm build
 
+  rust:
+    name: Tauri shell quality
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Rust via ovm
+        uses: hieudoanm/open.version.manager@master
+        with:
+          install: rust
+
+      - name: Install Linux Tauri dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential curl wget file libssl-dev             libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf             libglib2.0-dev libwebkit2gtk-4.1-dev
+
+      - name: Format
+        working-directory: packages/apps/cross/tauri/src-tauri
+        run: cargo fmt --check
+
+      - name: Clippy
+        working-directory: packages/apps/cross/tauri/src-tauri
+        run: cargo clippy --all-targets -- -D warnings
+
   pages:
     name: Deploy landing to GitHub Pages
-    needs: [python, node]
+    needs: [python, node, rust]
     if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:

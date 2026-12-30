@@ -2,8 +2,7 @@
 
 ## Application
 
-- Tauri desktop shell scaffold.
-- React, strict TypeScript, Vite.
+- Thin Tauri v2 shell around one shared React, strict TypeScript, Vite workbench in `packages/apps/cross/tauri`.
 - Tailwind CSS utility styling.
 - SVG-first scientific components; Plotly/uPlot integration planned.
 - FastAPI, Pydantic, uvicorn.
@@ -15,8 +14,9 @@
 - uv + hatchling for Python packages.
 - pytest + hypothesis for Python behavior.
 - Vitest + Testing Library for TypeScript units.
+- Playwright for deterministic production screenshot captures.
 - ruff + pyright for Python quality.
-- eslint + TypeScript strict mode for web quality.
+- eslint + TypeScript strict mode for TypeScript quality.
 
 ## Infrastructure
 

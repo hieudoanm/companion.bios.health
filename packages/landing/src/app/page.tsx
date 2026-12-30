@@ -1,3 +1,4 @@
+import Image from 'next/image';
 const principles = [
   {
     title: 'Local-first',
@@ -22,14 +23,15 @@ const layers = [
   ['FastAPI + Pydantic', 'local analysis service'],
   ['NumPy + SciPy', 'signal processing'],
   ['scikit-learn', 'Gaussian-process response models'],
-  ['Tauri', 'desktop packaging scaffold'],
+  ['Tauri', 'cross-platform application shell'],
 ];
 
 export default function Home() {
   return (
     <main className="mx-auto max-w-7xl px-6 py-8">
       <nav className="flex items-center justify-between">
-        <div className="font-mono text-sm tracking-[0.25em] text-teal-300 uppercase">
+        <div className="flex items-center gap-3 font-mono text-sm tracking-[0.25em] text-teal-300 uppercase">
+          <Image src="/logo.svg" alt="" width={40} height={40} className="rounded-xl" aria-hidden />
           BIOS Companion
         </div>
         <a

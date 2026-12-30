@@ -1,4 +1,5 @@
 packages:
-  - 'packages/apps/*'
-  - 'packages/landing'
-  - 'packages/libs/typescript/*'
+  - 'packages/**'
+  - '!packages/**/out/**'
+  - '!packages/**/.next/**'
+  - '!packages/**/dist/**'

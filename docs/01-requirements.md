@@ -9,7 +9,7 @@
 - Render dose-response matrices by stimulation frequency and current.
 - Expose trial, analysis, and optimization endpoints through FastAPI.
 - Display dataset, signal, dose-response, and optimizer pages in the React workbench.
-- Package the workbench architecture for a future Tauri desktop shell.
+- Package the shared React workbench in a thin Tauri desktop shell under `packages/apps/cross/tauri`.
 
 ## Non-functional requirements
 

@@ -6,12 +6,35 @@ The initial product focus is the public CC-BY-4.0 BIOS/SPARC/Pennsieve dataset [
 
 BIOS Companion is independent community software. It is not affiliated with or endorsed by BIOS Health, does not control stimulation hardware, and does not provide medical, diagnostic, therapeutic, or clinical dosing recommendations.
 
+## Screenshots
+
+### Scientific workbench
+
+| Dataset and provenance                                                        | Synchronized ECG + nerve signals                                              |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| ![Dataset view](packages/apps/cross/tauri/screenshots/00-dataset-desktop.png) | ![Signals view](packages/apps/cross/tauri/screenshots/01-signals-desktop.png) |
+
+| Frequency × current response surface                                                      | Bayesian optimization proposal                                                                 |
+| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| ![Dose-response view](packages/apps/cross/tauri/screenshots/02-dose-response-desktop.png) | ![Optimizer proposal](packages/apps/cross/tauri/screenshots/04-optimizer-proposal-desktop.png) |
+
+| Mobile dataset view                                                                 | Mobile signal review                                                                |
+| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| ![Mobile dataset view](packages/apps/cross/tauri/screenshots/05-dataset-mobile.png) | ![Mobile signals view](packages/apps/cross/tauri/screenshots/06-signals-mobile.png) |
+
+Additional deterministic captures live in [`packages/apps/cross/tauri/screenshots/`](packages/apps/cross/tauri/screenshots/).
+
+### Landing site
+
+![BIOS Companion landing site](packages/landing/screenshots/00-home-desktop.png)
+
+Mobile and full-page landing captures live in [`packages/landing/screenshots/`](packages/landing/screenshots/). Screenshots are generated from production builds with deterministic API fixtures using `pnpm screenshots`; they are not hand-edited mockups.
+
 ## Product surfaces
 
-- **Scientific workbench** — React + TypeScript local web UI for trial inspection, synchronized signal review, dose-response surfaces, and optimizer experiments.
+- **Cross-platform workbench** — one React + TypeScript + Vite scientific UI in a thin Tauri shell for trial inspection, synchronized signal review, dose-response surfaces, and optimizer experiments.
 - **Local analysis service** — FastAPI + Pydantic service exposing dataset, signal-analysis, and optimization endpoints.
 - **Python scientific core** — inspectable NumPy/SciPy signal-processing and dose-response libraries.
-- **Desktop shell** — Tauri scaffold for packaging the local workbench as a desktop application.
 - **Landing site** — static Next.js site explaining scope, data provenance, methods, and guardrails.
 
 ## Repository layout
@@ -19,8 +42,8 @@ BIOS Companion is independent community software. It is not affiliated with or e
 ```text
 packages/
   apps/
-    desktop/       # Tauri desktop shell scaffold
-    web/           # React + Vite scientific workbench
+    cross/
+      tauri/       # React workbench + thin Tauri desktop/mobile shell
   server/
     api/           # FastAPI local service
   libs/
@@ -28,8 +51,9 @@ packages/
       bioscore/    # pure signal-processing and dose-response logic
       biosdata/    # dataset manifests and synthetic/demo data
   landing/         # Next.js static-export landing site
-assets/            # branding sources
+assets/            # canonical branding sources and generated rasters/icons
 docs/              # numbered product and engineering specification
+scripts/           # curl and local installation entry points
 ```
 
 ## Quick start
@@ -37,27 +61,51 @@ docs/              # numbered product and engineering specification
 ```bash
 pnpm install
 
-# Python scientific core tests
-cd packages/libs/python/bioscore
+# Terminal 1: local analysis API on http://127.0.0.1:8000
+cd packages/server/api
 uv sync --group dev
-uv run pytest
-
-# Local API
-cd ../../../../packages/server/api
-uv sync --group dev
-uv run pytest
 uv run bios-api
 
-# Scientific workbench
-cd ../../apps/web
+# Terminal 2: scientific workbench on http://127.0.0.1:1420
+cd packages/apps/cross/tauri
 pnpm dev
 ```
 
-The web app expects the API at `http://127.0.0.1:8000` by default and can be configured with `VITE_BIOS_API_URL`.
+The workbench expects the API at `http://127.0.0.1:8000` by default and can be configured with `VITE_BIOS_API_URL`.
+
+### Desktop shell
+
+```bash
+cd packages/apps/cross/tauri
+pnpm tauri:dev
+```
+
+### Installation scripts
+
+```bash
+./scripts/install-local.sh --desktop   # build the Tauri desktop bundle
+./scripts/install-local.sh --dev       # run API + workbench from source
+./scripts/install-local.sh --api       # install a bios-companion-api launcher
+```
+
+See [`scripts/README.md`](scripts/README.md) for the curl installer and mode details.
+
+## Validation
+
+```bash
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+make python-test
+pnpm screenshots
+```
 
 ## Data and safety boundary
 
 The public source dataset contains porcine experimental data. BIOS Companion is a research and education tool for inspecting that data and algorithms derived from it. It must not be presented as a human clinical tool, a medical device, or a system for selecting patient stimulation parameters.
+
+The current workbench uses deterministic synthetic demo trials while the real Pennsieve HDF5 import/cache/indexing pipeline remains a future milestone. Screenshots therefore demonstrate the analysis path, not experimental evidence.
 
 ## License
 

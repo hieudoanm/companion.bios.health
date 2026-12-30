@@ -3,10 +3,18 @@
 ## Layers
 
 ```text
-React workbench ──► API client ──► FastAPI adapters ──► bioscore/biosdata
+React/Tauri workbench ──► API client ──► FastAPI adapters ──► bioscore/biosdata
        │                                    │
-       └── static demo fallback             └── immutable HDF5 / derived caches
+       └── deterministic screenshot fixtures └── immutable HDF5 / derived caches
 ```
+
+## Application package
+
+`packages/apps/cross/tauri` is the single cross-platform application package.
+It contains the shared React/Vite workbench under `src/` and the thin Tauri v2
+host under `src-tauri/`; there are no separate `apps/web` or `apps/desktop`
+implementations. Browser development uses port 1420, while `tauri dev` loads the
+same dev server in the desktop shell.
 
 ## Python layering
 
@@ -17,9 +25,17 @@ React workbench ──► API client ──► FastAPI adapters ──► biosco
 ## TypeScript layering
 
 - `lib/api.ts` owns transport.
-- `lib/demo.ts` owns small browser-only fallback data.
+- `pages/` owns view composition.
 - `components/` owns rendering.
-- `App.tsx` owns page state.
+- `App.tsx` owns page state and initial data loading.
+
+## Generated artifacts
+
+Canonical SVG branding lives in `assets/branding/svg/`. Raster icons, package
+copies, Tauri icons, and screenshots are generated artifacts. Production
+screenshots are captured by Playwright scripts from built artifacts; workbench
+API traffic is routed to committed deterministic fixtures so captures do not
+depend on a running Python service.
 
 ## Data policy
 

@@ -22,6 +22,7 @@ pnpm-debug.log*
 
 # Rust
 target/
+**/src-tauri/gen/
 **/*.rs.bk
 *.profraw
 *.profdata

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">BIOS Companion logo</title>
+  <desc id="desc">A neural pathway and cardiac pulse mark on a dark rounded square.</desc>
+  <rect x="32" y="32" width="448" height="448" rx="112" fill="#071018"/>
+  <rect x="54" y="54" width="404" height="404" rx="94" fill="none" stroke="#164e63" stroke-width="4" opacity="0.55"/>
+  <circle cx="256" cy="256" r="142" fill="none" stroke="#1e293b" stroke-width="18"/>
+  <path d="M145 305c35-86 75-129 121-129 44 0 57 42 88 42 23 0 38-18 49-44" fill="none" stroke="#2dd4bf" stroke-width="22" stroke-linecap="round"/>
+  <path d="M128 286h49l23-52 31 104 26-72h48l18-36 24 72h52" fill="none" stroke="#f8fafc" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="145" cy="305" r="24" fill="#2dd4bf"/>
+  <circle cx="266" cy="176" r="22" fill="#60a5fa"/>
+  <circle cx="354" cy="218" r="20" fill="#2dd4bf"/>
+  <circle cx="403" cy="174" r="18" fill="#93c5fd"/>
+  <circle cx="145" cy="305" r="9" fill="#071018"/>
+  <circle cx="266" cy="176" r="8" fill="#071018"/>
+  <circle cx="354" cy="218" r="8" fill="#071018"/>
+</svg>

@@ -5,12 +5,13 @@ cardiac response analysis, neural biomarkers, and dose-response optimization.
 
 ## Structure
 
-- `packages/apps/web` — React + strict TypeScript + Vite scientific workbench.
-- `packages/apps/desktop` — Tauri desktop shell scaffold.
+- `packages/apps/cross/tauri` — React + strict TypeScript + Vite scientific workbench in a thin Tauri shell.
 - `packages/server/api` — FastAPI + Pydantic local analysis service.
 - `packages/libs/python/bioscore` — pure signal-processing and dose-response logic.
 - `packages/libs/python/biosdata` — dataset manifests and deterministic demo data.
 - `packages/landing` — Next.js static-export landing site.
+- `assets/` — canonical branding sources and generated package assets.
+- `scripts/` — curl/local installation entry points.
 - `docs/` — numbered product/engineering documentation.
 
 ## Commands
@@ -19,9 +20,11 @@ cardiac response analysis, neural biomarkers, and dose-response optimization.
 pnpm install
 pnpm dev              # turbo dev
 pnpm lint && pnpm typecheck && pnpm test && pnpm build
+pnpm screenshots      # deterministic landing + workbench captures
 
 cd packages/libs/python/bioscore && uv sync --group dev && uv run pytest
 cd packages/server/api && uv sync --group dev && uv run pytest && uv run bios-api
+cd packages/apps/cross/tauri && pnpm dev    # workbench on :1420
 ```
 
 ## Conventions
@@ -30,6 +33,8 @@ cd packages/server/api && uv sync --group dev && uv run pytest && uv run bios-ap
 - Python uses uv, hatchling, ruff, pytest, and explicit type annotations.
 - Keep scientific logic in `bioscore`; API code must remain a thin adapter.
 - Keep rendering components separate from API transport code.
+- The Tauri shell stays thin; no scientific logic belongs in Rust host code.
+- Generated branding, icons, screenshots, and exported static assets must be regenerated rather than hand-edited.
 - Do not add cloud authentication, telemetry, or account requirements to the local-first product.
 - Raw source datasets are immutable. Derived caches must be regenerable.
 - No medical, diagnostic, therapeutic, clinical dosing, or human personalization claims.
@@ -39,4 +44,5 @@ cd packages/server/api && uv sync --group dev && uv run pytest && uv run bios-ap
 ## Validation
 
 - Python: `uv run pytest`, `uv run ruff check .`, `uv run pyright` where configured.
-- Web/landing: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`.
+- App/landing: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`.
+- Full local gate: `pnpm check` (or `make python-test` plus the pnpm checks).
