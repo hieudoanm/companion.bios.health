@@ -153,7 +153,7 @@ Completion evidence:
 - fixture generation was run twice and produced byte-identical fixture hashes
 - `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build` pass
 - `make python-test` passes: 12 bioscore tests, 23 biosdata tests, and 27 API tests
-- `pnpm screenshots` regenerated 41 deterministic workbench captures and 3 landing captures
+- `pnpm screenshots` regenerated 41 deterministic workbench captures, split into desktop/mobile directories, and 3 landing captures
 - `cargo fmt --check` and `cargo clippy --all-targets -- -D warnings` pass
 - `pnpm exec tauri build --bundles app` produced `BIOS Companion.app`
 

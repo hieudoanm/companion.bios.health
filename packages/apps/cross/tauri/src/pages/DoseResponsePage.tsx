@@ -74,7 +74,6 @@ export function DoseResponsePage({ matrix, onOpenMethods }: DoseResponsePageProp
         title: 'Mean evoked neural amplitude by stimulation parameter',
         unit: 'a.u.',
         palette: 'positive' as const,
-        positiveColor: 'blue' as const,
         lowLabel: 'low amplitude',
         highLabel: 'high amplitude',
       };
@@ -87,7 +86,6 @@ export function DoseResponsePage({ matrix, onOpenMethods }: DoseResponsePageProp
         title: 'Gaussian-process posterior mean cardiac response',
         unit: 'Δ bpm',
         palette: 'diverging' as const,
-        positiveColor: 'teal' as const,
         lowLabel: 'bradycardic / negative',
         highLabel: 'tachycardic / positive',
       };
@@ -100,7 +98,6 @@ export function DoseResponsePage({ matrix, onOpenMethods }: DoseResponsePageProp
         title: 'Gaussian-process posterior uncertainty',
         unit: 'σ bpm',
         palette: 'positive' as const,
-        positiveColor: 'blue' as const,
         lowLabel: 'constrained',
         highLabel: 'uncertain',
       };
@@ -113,7 +110,6 @@ export function DoseResponsePage({ matrix, onOpenMethods }: DoseResponsePageProp
         title: 'Expected-improvement acquisition surface',
         unit: 'EI',
         palette: 'positive' as const,
-        positiveColor: 'amber' as const,
         lowLabel: 'lower priority',
         highLabel: 'higher priority',
       };
@@ -125,7 +121,6 @@ export function DoseResponsePage({ matrix, onOpenMethods }: DoseResponsePageProp
       title: 'Mean cardiac response by stimulation parameter',
       unit: 'Δ bpm',
       palette: 'diverging' as const,
-      positiveColor: 'teal' as const,
       lowLabel: 'bradycardic / negative',
       highLabel: 'tachycardic / positive',
     };
@@ -178,8 +173,8 @@ export function DoseResponsePage({ matrix, onOpenMethods }: DoseResponsePageProp
                 }}
                 className={`rounded-full border px-3 py-1.5 text-sm transition disabled:cursor-not-allowed disabled:opacity-40 ${
                   mode === item.id
-                    ? 'border-teal-300 bg-teal-300 text-slate-950'
-                    : 'border-slate-700 bg-slate-950/50 text-slate-300 hover:border-slate-500'
+                    ? 'border-zinc-300 bg-zinc-300 text-zinc-950'
+                    : 'border-zinc-700 bg-zinc-950/50 text-zinc-300 hover:border-zinc-500'
                 }`}
               >
                 {item.label}
@@ -187,7 +182,7 @@ export function DoseResponsePage({ matrix, onOpenMethods }: DoseResponsePageProp
             );
           })}
           {surfaceError ? (
-            <span className="self-center text-xs text-amber-200">
+            <span className="text-warning self-center text-xs">
               surface unavailable: {surfaceError}
             </span>
           ) : null}
@@ -199,7 +194,6 @@ export function DoseResponsePage({ matrix, onOpenMethods }: DoseResponsePageProp
             currents={surface.currents_ma}
             values={surface.gp_mean_bpm}
             zLabel="Δ bpm"
-            colorScale="teal"
             observed={observedPoints}
           />
         ) : mode === 'uncertainty3d' && surface ? (
@@ -209,7 +203,6 @@ export function DoseResponsePage({ matrix, onOpenMethods }: DoseResponsePageProp
             currents={surface.currents_ma}
             values={surface.gp_std_bpm}
             zLabel="σ bpm"
-            colorScale="blue"
           />
         ) : (
           <DoseHeatmap
@@ -219,7 +212,6 @@ export function DoseResponsePage({ matrix, onOpenMethods }: DoseResponsePageProp
             values={view.values}
             unit={view.unit}
             palette={view.palette}
-            positiveColor={view.positiveColor}
             lowLabel={view.lowLabel}
             highLabel={view.highLabel}
             onSelect={(frequency, current) => setSelected({ frequency, current })}
@@ -227,10 +219,10 @@ export function DoseResponsePage({ matrix, onOpenMethods }: DoseResponsePageProp
         )}
       </div>
       <aside className="scientific-panel h-fit rounded-xl p-5">
-        <h2 className="text-lg font-medium text-slate-100">Surface interpretation</h2>
-        <p className="mt-3 text-sm leading-6 text-slate-300">{modeDescriptions[mode]}</p>
+        <h2 className="text-lg font-medium text-zinc-100">Surface interpretation</h2>
+        <p className="mt-3 text-sm leading-6 text-zinc-300">{modeDescriptions[mode]}</p>
         {selected ? (
-          <div className="mt-5 rounded-lg bg-slate-950/70 p-4 font-mono text-sm text-teal-200">
+          <div className="mt-5 rounded-lg bg-zinc-950/70 p-4 font-mono text-sm text-zinc-200">
             {selected.frequency.toFixed(selected.frequency % 1 ? 2 : 0)} Hz ·{' '}
             {selected.current.toFixed(2)} mA
             <br />
@@ -239,11 +231,11 @@ export function DoseResponsePage({ matrix, onOpenMethods }: DoseResponsePageProp
               : 'no finite value'}
           </div>
         ) : (
-          <div className="mt-5 rounded-lg bg-slate-950/70 p-4 text-sm text-slate-400">
+          <div className="mt-5 rounded-lg bg-zinc-950/70 p-4 text-sm text-zinc-400">
             Select a cell to inspect parameters.
           </div>
         )}
-        <dl className="mt-5 grid gap-2 font-mono text-xs text-slate-500">
+        <dl className="mt-5 grid gap-2 font-mono text-xs text-zinc-500">
           <div className="flex justify-between gap-3">
             <dt>observed grid</dt>
             <dd>
@@ -262,11 +254,11 @@ export function DoseResponsePage({ matrix, onOpenMethods }: DoseResponsePageProp
         <button
           type="button"
           onClick={onOpenMethods}
-          className="mt-5 rounded-full border border-teal-300/40 px-3 py-1.5 text-xs text-teal-200 hover:bg-teal-300 hover:text-slate-950"
+          className="mt-5 rounded-full border border-zinc-300/40 px-3 py-1.5 text-xs text-zinc-200 hover:bg-zinc-300 hover:text-zinc-950"
         >
           Open methods and anatomy guide
         </button>
-        <p className="mt-4 text-xs leading-5 text-slate-500">
+        <p className="mt-4 text-xs leading-5 text-zinc-500">
           Research visualization only. It does not encode safety, efficacy, or human dosing
           recommendations.
         </p>

@@ -13,7 +13,8 @@ shell. This is the only application package; browser and desktop builds share
 - `src-tauri/` — thin Tauri host; generated `gen/` and `target/` are ignored.
 - `scripts/tauri-mobile-orient.mjs` — post-init mobile orientation patch.
 - `e2e/` — deterministic Playwright production screenshot capture.
-- `screenshots/` — generated screenshots; do not hand-edit.
+- `screenshots/desktop/` and `screenshots/mobile/` — generated screenshots
+  split by form factor; do not hand-edit.
 - `public/` — generated branding copies synced by `assets/sync-assets.sh`.
 
 ## Commands

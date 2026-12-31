@@ -127,12 +127,10 @@ export function OptimizerPage({ matrix }: OptimizerPageProps) {
     <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_24rem]">
       <div className="grid min-w-0 gap-5">
         <section className="scientific-panel rounded-xl p-6">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-col gap-4">
             <div>
-              <h2 className="text-xl font-medium text-slate-50">
-                Bayesian optimization playground
-              </h2>
-              <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300">
+              <h2 className="text-xl font-medium text-zinc-50">Bayesian optimization playground</h2>
+              <p className="mt-2 max-w-3xl text-sm leading-6 text-zinc-300">
                 Fit a Gaussian-process surrogate to the local dose-response observations and score
                 candidate stimulation parameters by expected improvement. The current objective is
                 minimization of heart-rate response.
@@ -142,13 +140,15 @@ export function OptimizerPage({ matrix }: OptimizerPageProps) {
               type="button"
               disabled={running}
               onClick={() => void runOptimization()}
-              className="rounded-full bg-teal-300 px-5 py-2 font-medium text-slate-950 disabled:opacity-50"
+              className="w-fit rounded-full bg-zinc-300 px-5 py-2 font-medium text-zinc-950 disabled:opacity-50"
             >
               {running ? 'Running…' : 'Propose next dose'}
             </button>
           </div>
           {error ? (
-            <div className="mt-4 rounded-lg border border-red-400/30 p-3 text-red-200">{error}</div>
+            <div className="border-error/30 bg-error/10 text-error mt-4 rounded-lg border p-3">
+              {error}
+            </div>
           ) : null}
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             <MetricCard
@@ -168,21 +168,21 @@ export function OptimizerPage({ matrix }: OptimizerPageProps) {
         {episode ? (
           <>
             <section className="scientific-panel rounded-xl p-5">
-              <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+              <div className="flex flex-col gap-3">
                 <div>
-                  <div className="font-mono text-xs tracking-wide text-teal-300 uppercase">
+                  <div className="font-mono text-xs tracking-wide text-zinc-300 uppercase">
                     Persistent offline episode
                   </div>
-                  <h3 className="mt-2 text-lg font-medium text-slate-100">
+                  <h3 className="mt-2 text-lg font-medium text-zinc-100">
                     {episode.experiment_id}
                   </h3>
-                  <p className="mt-1 text-xs text-slate-400">
+                  <p className="mt-1 text-xs text-zinc-400">
                     seed {episode.seed ?? 'unseeded'} · {episode.status} · {episode.created_at}
                   </p>
                 </div>
                 <a
                   href={api.exportUrl(`/api/experiments/${episode.experiment_id}/steps.csv`)}
-                  className="w-fit rounded-full border border-slate-600 px-4 py-2 text-sm text-slate-300 hover:border-teal-300 hover:text-teal-200"
+                  className="w-fit rounded-full border border-zinc-600 px-4 py-2 text-sm text-zinc-300 hover:border-zinc-300 hover:text-zinc-200"
                 >
                   Download steps CSV
                 </a>
@@ -207,10 +207,10 @@ export function OptimizerPage({ matrix }: OptimizerPageProps) {
             </section>
             <EpisodeChart steps={episode.steps} />
             <section className="scientific-panel min-w-0 overflow-hidden rounded-xl p-5">
-              <h3 className="text-lg font-medium text-slate-100">Prediction trace</h3>
+              <h3 className="text-lg font-medium text-zinc-100">Prediction trace</h3>
               <div className="mt-4 overflow-x-auto">
                 <table className="w-full min-w-[54rem] text-left text-sm">
-                  <thead className="text-xs tracking-wide text-slate-500 uppercase">
+                  <thead className="text-xs tracking-wide text-zinc-500 uppercase">
                     <tr>
                       <th className="py-2 pr-4">Step</th>
                       <th className="py-2 pr-4">Parameters</th>
@@ -221,26 +221,26 @@ export function OptimizerPage({ matrix }: OptimizerPageProps) {
                       <th className="py-2 pr-4">Regret</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800">
+                  <tbody className="divide-y divide-zinc-800">
                     {episode.steps.map((step) => (
                       <tr key={step.step}>
-                        <td className="py-3 pr-4 font-mono text-teal-200">#{step.step}</td>
-                        <td className="py-3 pr-4 font-mono text-slate-300">
+                        <td className="py-3 pr-4 font-mono text-zinc-200">#{step.step}</td>
+                        <td className="py-3 pr-4 font-mono text-zinc-300">
                           {step.frequency_hz} Hz · {step.current_ma} mA
                         </td>
-                        <td className="py-3 pr-4 font-mono text-slate-100">
+                        <td className="py-3 pr-4 font-mono text-zinc-100">
                           {step.response_bpm.toFixed(2)} bpm
                         </td>
-                        <td className="py-3 pr-4 font-mono text-slate-300">
+                        <td className="py-3 pr-4 font-mono text-zinc-300">
                           {step.predicted_mean_bpm?.toFixed(2) ?? 'initial'}
                         </td>
-                        <td className="py-3 pr-4 font-mono text-slate-300">
+                        <td className="py-3 pr-4 font-mono text-zinc-300">
                           {step.predicted_std_bpm?.toFixed(2) ?? '—'}
                         </td>
-                        <td className="py-3 pr-4 font-mono text-slate-300">
+                        <td className="py-3 pr-4 font-mono text-zinc-300">
                           {step.acquisition?.toExponential(2) ?? '—'}
                         </td>
-                        <td className="py-3 pr-4 font-mono text-slate-300">
+                        <td className="py-3 pr-4 font-mono text-zinc-300">
                           {step.simple_regret_bpm.toFixed(2)}
                         </td>
                       </tr>
@@ -251,7 +251,7 @@ export function OptimizerPage({ matrix }: OptimizerPageProps) {
             </section>
           </>
         ) : (
-          <section className="scientific-panel rounded-xl p-6 text-sm text-slate-300">
+          <section className="scientific-panel rounded-xl p-6 text-sm text-zinc-300">
             No persistent optimization episode is available yet. Run a seeded offline episode to
             populate the local experiment journal.
           </section>
@@ -260,13 +260,13 @@ export function OptimizerPage({ matrix }: OptimizerPageProps) {
 
       <aside className="grid h-fit gap-5">
         <section className="scientific-panel rounded-xl p-5">
-          <h3 className="text-lg font-medium text-slate-100">Proposal</h3>
+          <h3 className="text-lg font-medium text-zinc-100">Proposal</h3>
           {result ? (
             <div className="mt-4 grid gap-3 font-mono text-sm">
-              <div className="rounded-lg bg-teal-300 p-4 text-slate-950">
+              <div className="rounded-lg bg-zinc-300 p-4 text-zinc-950">
                 {result.candidate[0]} Hz · {result.candidate[1]} mA
               </div>
-              <div className="rounded-lg bg-slate-950/70 p-4 text-slate-300">
+              <div className="rounded-lg bg-zinc-950/70 p-4 text-zinc-300">
                 predicted mean: {result.predicted_mean.toFixed(2)} bpm
                 <br />
                 uncertainty: {result.predicted_std.toFixed(2)}
@@ -275,35 +275,35 @@ export function OptimizerPage({ matrix }: OptimizerPageProps) {
               </div>
             </div>
           ) : (
-            <p className="mt-4 text-sm text-slate-400">
+            <p className="mt-4 text-sm text-zinc-400">
               Run the optimizer to inspect the next proposed parameter pair.
             </p>
           )}
-          <p className="mt-5 text-xs leading-5 text-slate-500">
+          <p className="mt-5 text-xs leading-5 text-zinc-500">
             This sandbox evaluates dataset-derived response structure only. It is not connected to
             stimulation hardware and must not be used to choose human stimulation parameters.
           </p>
         </section>
 
         <section className="scientific-panel rounded-xl p-5">
-          <h3 className="text-lg font-medium text-slate-100">Run offline episode</h3>
+          <h3 className="text-lg font-medium text-zinc-100">Run offline episode</h3>
           <div className="mt-4 grid grid-cols-2 gap-3">
-            <label className="grid gap-1 text-xs text-slate-400">
+            <label className="grid gap-1 text-xs text-zinc-400">
               seed
               <input
                 type="number"
                 min="0"
                 value={seed}
                 onChange={(event) => setSeed(Math.max(0, Number(event.target.value) || 0))}
-                className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-sm text-slate-100"
+                className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-sm text-zinc-100"
               />
             </label>
-            <label className="grid gap-1 text-xs text-slate-400">
+            <label className="grid gap-1 text-xs text-zinc-400">
               budget
               <select
                 value={budget}
                 onChange={(event) => setBudget(Number(event.target.value))}
-                className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-sm text-slate-100"
+                className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-sm text-zinc-100"
               >
                 {[6, 8, 12].map((value) => (
                   <option key={value} value={value}>
@@ -317,19 +317,19 @@ export function OptimizerPage({ matrix }: OptimizerPageProps) {
             type="button"
             disabled={runningEpisode}
             onClick={() => void runExperimentEpisode()}
-            className="mt-4 w-full rounded-full bg-teal-300 px-4 py-2 text-sm font-medium text-slate-950 disabled:opacity-50"
+            className="mt-4 w-full rounded-full bg-zinc-300 px-4 py-2 text-sm font-medium text-zinc-950 disabled:opacity-50"
           >
             {runningEpisode ? 'Running episode…' : 'Run and persist episode'}
           </button>
           {experimentError ? (
-            <p className="mt-3 rounded-lg border border-red-400/30 p-3 text-xs text-red-200">
+            <p className="border-error/30 bg-error/10 text-error mt-3 rounded-lg border p-3 text-xs">
               {experimentError}
             </p>
           ) : null}
         </section>
 
         <section className="scientific-panel rounded-xl p-5">
-          <h3 className="text-lg font-medium text-slate-100">Experiment journal</h3>
+          <h3 className="text-lg font-medium text-zinc-100">Experiment journal</h3>
           {experiments.length ? (
             <ol className="mt-4 grid max-h-96 gap-2 overflow-y-auto pr-1">
               {experiments.map((item) => (
@@ -339,8 +339,8 @@ export function OptimizerPage({ matrix }: OptimizerPageProps) {
                     onClick={() => void openExperiment(item.experiment_id)}
                     className={`w-full rounded-lg border p-3 text-left font-mono text-xs transition ${
                       episode?.experiment_id === item.experiment_id
-                        ? 'border-teal-300/60 bg-teal-300/10 text-teal-100'
-                        : 'border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-600'
+                        ? 'border-zinc-300/60 bg-zinc-300/10 text-zinc-100'
+                        : 'border-zinc-800 bg-zinc-950/60 text-zinc-300 hover:border-zinc-600'
                     }`}
                   >
                     <div className="flex justify-between gap-3">
@@ -348,7 +348,7 @@ export function OptimizerPage({ matrix }: OptimizerPageProps) {
                       <span>{item.budget} eval</span>
                     </div>
                     <div className="mt-1 truncate">{item.experiment_id}</div>
-                    <div className="mt-1 text-slate-500">
+                    <div className="mt-1 text-zinc-500">
                       best {item.best_response_bpm.toFixed(1)} bpm · regret{' '}
                       {item.final_regret_bpm.toFixed(2)}
                     </div>
@@ -357,7 +357,7 @@ export function OptimizerPage({ matrix }: OptimizerPageProps) {
               ))}
             </ol>
           ) : (
-            <p className="mt-4 text-sm text-slate-400">The local experiment journal is empty.</p>
+            <p className="mt-4 text-sm text-zinc-400">The local experiment journal is empty.</p>
           )}
         </section>
       </aside>

@@ -6,14 +6,19 @@ interface BenchmarkChartProps {
   description?: string;
 }
 
-const colors: Record<string, string> = {
-  grid: '#94a3b8',
-  random: '#38bdf8',
-  'gp-expected-improvement': '#2dd4bf',
+interface SeriesStyle {
+  stroke: string;
+  dasharray?: string;
+}
+
+const seriesStyles: Record<string, SeriesStyle> = {
+  grid: { stroke: '#71717a', dasharray: '2 6' },
+  random: { stroke: '#a1a1aa', dasharray: '9 5' },
+  'gp-expected-improvement': { stroke: '#f4f4f5' },
 };
 
-function colorFor(strategy: string): string {
-  return colors[strategy] ?? '#fbbf24';
+function styleFor(strategy: string): SeriesStyle {
+  return seriesStyles[strategy] ?? { stroke: '#d4d4d8', dasharray: '4 4' };
 }
 
 export function BenchmarkChart({
@@ -45,26 +50,40 @@ export function BenchmarkChart({
     <section className="scientific-panel rounded-xl p-4">
       <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div>
-          <h3 className="font-medium text-slate-100">{title}</h3>
-          <p className="mt-1 text-xs text-slate-400">{description}</p>
+          <h3 className="font-medium text-zinc-100">{title}</h3>
+          <p className="mt-1 text-xs text-zinc-400">{description}</p>
         </div>
         <div className="flex flex-wrap gap-3 text-xs">
-          {strategies.map((strategy) => (
-            <span key={strategy.strategy} className="inline-flex items-center gap-2 text-slate-300">
+          {strategies.map((strategy) => {
+            const style = styleFor(strategy.strategy);
+            return (
               <span
-                className="h-2.5 w-2.5 rounded-full"
-                style={{ backgroundColor: colorFor(strategy.strategy) }}
-              />
-              {strategy.strategy}
-            </span>
-          ))}
+                key={strategy.strategy}
+                className="inline-flex items-center gap-2 text-zinc-300"
+              >
+                <svg width="28" height="8" aria-hidden="true">
+                  <line
+                    x1="1"
+                    x2="27"
+                    y1="4"
+                    y2="4"
+                    stroke={style.stroke}
+                    strokeWidth="3"
+                    strokeDasharray={style.dasharray}
+                    strokeLinecap="round"
+                  />
+                </svg>
+                {strategy.strategy}
+              </span>
+            );
+          })}
         </div>
       </div>
       <svg
         role="img"
         aria-label="Optimizer benchmark regret curves"
         viewBox={`0 0 ${width} ${height}`}
-        className="h-80 w-full rounded bg-slate-950/70"
+        className="h-80 w-full rounded bg-black/70"
       >
         {[0, 0.5, 1].map((fraction) => {
           const y = paddingTop + plotHeight * fraction;
@@ -76,10 +95,10 @@ export function BenchmarkChart({
                 x2={width - paddingRight}
                 y1={y}
                 y2={y}
-                stroke="rgba(148,163,184,0.16)"
+                stroke="rgba(255,255,255,0.12)"
                 strokeDasharray="4 6"
               />
-              <text x="10" y={y + 4} fill="#64748b" fontSize="11" fontFamily="monospace">
+              <text x="10" y={y + 4} fill="#71717a" fontSize="11" fontFamily="monospace">
                 {regret.toFixed(1)}
               </text>
             </g>
@@ -94,13 +113,13 @@ export function BenchmarkChart({
                 x2={x}
                 y1={paddingTop + plotHeight}
                 y2={paddingTop + plotHeight + 6}
-                stroke="#475569"
+                stroke="#52525b"
               />
               <text
                 x={x}
                 y={height - 16}
                 textAnchor="middle"
-                fill="#64748b"
+                fill="#71717a"
                 fontSize="11"
                 fontFamily="monospace"
               >
@@ -114,9 +133,10 @@ export function BenchmarkChart({
           x2={width - paddingRight}
           y1={paddingTop + plotHeight}
           y2={paddingTop + plotHeight}
-          stroke="#475569"
+          stroke="#52525b"
         />
         {strategies.map((strategy) => {
+          const style = styleFor(strategy.strategy);
           const path = strategy.steps
             .map((step, index) => {
               const [x, y] = point(step.step, step.simple_regret_bpm);
@@ -128,8 +148,9 @@ export function BenchmarkChart({
               <path
                 d={path}
                 fill="none"
-                stroke={colorFor(strategy.strategy)}
+                stroke={style.stroke}
                 strokeWidth="3"
+                strokeDasharray={style.dasharray}
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
@@ -141,7 +162,9 @@ export function BenchmarkChart({
                     cx={x}
                     cy={y}
                     r="4"
-                    fill={colorFor(strategy.strategy)}
+                    fill={style.stroke}
+                    stroke="#000000"
+                    strokeWidth="1.5"
                   >
                     <title>
                       {strategy.strategy} evaluation {step.step}: regret{' '}
@@ -154,14 +177,14 @@ export function BenchmarkChart({
             </g>
           );
         })}
-        <text x={width / 2} y={height - 2} textAnchor="middle" fill="#94a3b8" fontSize="12">
+        <text x={width / 2} y={height - 2} textAnchor="middle" fill="#a1a1aa" fontSize="12">
           oracle evaluation
         </text>
         <text
           x="16"
           y={height / 2}
           textAnchor="middle"
-          fill="#94a3b8"
+          fill="#a1a1aa"
           fontSize="12"
           transform={`rotate(-90 16 ${height / 2})`}
         >

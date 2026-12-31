@@ -21,8 +21,18 @@ optimizer, benchmark, and methods views with acquisition-cache status, shallow
 Pennsieve indexing, background import-job controls, interactive synchronized
 uPlot traces, dense GP mean/uncertainty/acquisition heatmaps, lazy-loaded Plotly
 3D surfaces, persistent experiment evidence, educational anatomy, and
-CSV/JSON/SVG/PDF export links. Screenshot captures intercept API requests with committed
-fixtures, so they do not require the Python service.
+CSV/JSON/SVG/PDF export links. Screenshot captures intercept API requests with
+committed fixtures, so they do not require the Python service. Generated images
+are split into `screenshots/desktop/` and `screenshots/mobile/`; the
+`-desktop`/`-mobile` suffix is intentionally omitted inside those directories.
+
+The interface is intentionally monochrome. Grayscale intensity, dash patterns,
+markers, labels, and typography distinguish scientific data; chromatic color is
+reserved for semantic `info`, `success`, `warning`, and `error` states.
+
+Desktop screenshot filenames are numbered sequentially `00`–`24`; mobile images
+are numbered `00`–`15`. The screenshot script removes stale generated PNGs in
+those two output directories before recapturing.
 
 Mobile initialization commands follow the fleet-wide `cross/tauri` convention,
 but mobile packaging is not yet a supported product surface.

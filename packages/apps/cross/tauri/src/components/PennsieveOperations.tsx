@@ -4,10 +4,11 @@ import { formatBytes } from '../lib/format';
 import type { AnalysisJob, PennsieveHdf5File, PennsieveIndex } from '../types';
 
 function statusClass(status: string): string {
-  if (status === 'completed') return 'border-teal-300/40 bg-teal-300/10 text-teal-200';
-  if (status === 'failed') return 'border-red-300/40 bg-red-300/10 text-red-200';
-  if (status === 'running') return 'border-blue-300/40 bg-blue-300/10 text-blue-200';
-  return 'border-amber-300/40 bg-amber-300/10 text-amber-200';
+  if (status === 'completed') return 'border-success/40 bg-success/10 text-success';
+  if (status === 'failed') return 'border-error/40 bg-error/10 text-error';
+  if (status === 'running') return 'border-info/40 bg-info/10 text-info';
+  if (status === 'canceled') return 'border-zinc-500/40 bg-zinc-500/10 text-zinc-300';
+  return 'border-warning/40 bg-warning/10 text-warning';
 }
 
 export function PennsieveOperations() {
@@ -113,13 +114,13 @@ export function PennsieveOperations() {
     <section className="scientific-panel rounded-xl p-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <div className="font-mono text-xs tracking-wide text-teal-300 uppercase">
+          <div className="font-mono text-xs tracking-wide text-zinc-300 uppercase">
             Pennsieve index and import jobs
           </div>
-          <h2 className="mt-2 text-xl font-medium text-slate-50">
+          <h2 className="mt-2 text-xl font-medium text-zinc-50">
             Shallow experiment index before large-array conversion
           </h2>
-          <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300">
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-zinc-300">
             The index reads HDF5 structure, attrs, shapes, column names, and tabular metadata
             without loading large neural arrays. Normalization jobs then convert selected source
             files in a background worker.
@@ -129,28 +130,28 @@ export function PennsieveOperations() {
           type="button"
           disabled={busy}
           onClick={() => void rebuildIndex()}
-          className="rounded-full border border-teal-300/50 px-4 py-2 text-sm text-teal-200 hover:bg-teal-300 hover:text-slate-950 disabled:opacity-50"
+          className="rounded-full border border-zinc-300/50 px-4 py-2 text-sm text-zinc-200 hover:bg-zinc-300 hover:text-zinc-950 disabled:opacity-50"
         >
           Rebuild index
         </button>
       </div>
 
       {error ? (
-        <p className="mt-4 rounded border border-red-300/30 bg-red-300/10 p-3 text-sm text-red-100">
+        <p className="border-error/30 bg-error/10 text-error mt-4 rounded border p-3 text-sm">
           {error}
         </p>
       ) : null}
       {actionMessage ? (
-        <p className="mt-4 rounded border border-teal-300/30 bg-teal-300/10 p-3 text-sm text-teal-100">
+        <p className="border-success/30 bg-success/10 text-success mt-4 rounded border p-3 text-sm">
           {actionMessage}
         </p>
       ) : null}
 
       <div className="mt-6 grid gap-5 xl:grid-cols-[1fr_1fr]">
-        <div className="min-w-0 rounded-lg border border-slate-800 bg-slate-950/60 p-4">
+        <div className="min-w-0 rounded-lg border border-zinc-800 bg-zinc-950/60 p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="font-medium text-slate-100">Experiment index</h3>
-            <span className="font-mono text-xs text-slate-500">
+            <h3 className="font-medium text-zinc-100">Experiment index</h3>
+            <span className="font-mono text-xs text-zinc-500">
               {index
                 ? `${index.subject_count} subjects · ${index.stimulation_count} stimulations`
                 : 'not generated'}
@@ -159,7 +160,7 @@ export function PennsieveOperations() {
           {index?.subjects.length ? (
             <div className="mt-4 overflow-x-auto">
               <table className="w-full min-w-[30rem] text-left font-mono text-xs">
-                <thead className="text-slate-500">
+                <thead className="text-zinc-500">
                   <tr>
                     <th className="py-2 pr-3">subject</th>
                     <th className="py-2 pr-3">stim</th>
@@ -168,13 +169,13 @@ export function PennsieveOperations() {
                     <th className="py-2 pr-3">size</th>
                   </tr>
                 </thead>
-                <tbody className="text-slate-300">
+                <tbody className="text-zinc-300">
                   {index.subjects.map((subject) => (
                     <tr
                       key={`${subject.source_path}:${subject.subject_id}`}
-                      className="border-t border-slate-800"
+                      className="border-t border-zinc-800"
                     >
-                      <td className="py-2 pr-3 text-teal-200">{subject.subject_id}</td>
+                      <td className="py-2 pr-3 text-zinc-200">{subject.subject_id}</td>
                       <td className="py-2 pr-3">{subject.stimulation_count}</td>
                       <td className="py-2 pr-3">
                         {subject.frequency_range_hz
@@ -193,24 +194,24 @@ export function PennsieveOperations() {
               </table>
             </div>
           ) : (
-            <p className="mt-4 text-sm text-slate-400">
+            <p className="mt-4 text-sm text-zinc-400">
               Generate the index after caching metadata or subject HDF5 payloads. The operation is
               shallow and does not convert signal arrays.
             </p>
           )}
-          <div className="mt-4 grid gap-2 font-mono text-[0.68rem] text-slate-500">
+          <div className="mt-4 grid gap-2 font-mono text-[0.68rem] text-zinc-500">
             <span>metadata tables: {index?.metadata_tables.length ?? 0}</span>
             <span>warnings: {index?.warnings.length ?? 0}</span>
           </div>
         </div>
 
-        <div className="min-w-0 rounded-lg border border-slate-800 bg-slate-950/60 p-4">
+        <div className="min-w-0 rounded-lg border border-zinc-800 bg-zinc-950/60 p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="font-medium text-slate-100">Background import</h3>
-            <span className="font-mono text-xs text-slate-500">{activeCount} active</span>
+            <h3 className="font-medium text-zinc-100">Background import</h3>
+            <span className="font-mono text-xs text-zinc-500">{activeCount} active</span>
           </div>
           <div className="mt-4 grid gap-3">
-            <label className="grid gap-1 text-xs text-slate-400">
+            <label className="grid gap-1 text-xs text-zinc-400">
               cached source HDF5
               <select
                 value={inputPath}
@@ -224,7 +225,7 @@ export function PennsieveOperations() {
                       ?.replace(/\.(hdf5|h5)$/i, '') ?? 'subject';
                   setOutputPath(`/tmp/bios-companion-${stem}-canonical.h5`);
                 }}
-                className="rounded border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100"
+                className="rounded border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-100"
               >
                 {files.length ? null : <option value="">no cached subject files found</option>}
                 {files.map((file) => (
@@ -234,44 +235,44 @@ export function PennsieveOperations() {
                 ))}
               </select>
             </label>
-            <label className="grid gap-1 text-xs text-slate-400">
+            <label className="grid gap-1 text-xs text-zinc-400">
               input path
               <input
                 value={inputPath}
                 onChange={(event) => setInputPath(event.target.value)}
-                className="rounded border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-xs text-slate-100"
+                className="rounded border border-zinc-700 bg-zinc-900 px-3 py-2 font-mono text-xs text-zinc-100"
               />
             </label>
-            <label className="grid gap-1 text-xs text-slate-400">
+            <label className="grid gap-1 text-xs text-zinc-400">
               canonical output HDF5
               <input
                 value={outputPath}
                 onChange={(event) => setOutputPath(event.target.value)}
-                className="rounded border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-xs text-slate-100"
+                className="rounded border border-zinc-700 bg-zinc-900 px-3 py-2 font-mono text-xs text-zinc-100"
               />
             </label>
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="grid gap-1 text-xs text-slate-400">
+              <label className="grid gap-1 text-xs text-zinc-400">
                 target rate Hz
                 <input
                   type="number"
                   min={1}
                   value={targetRate}
                   onChange={(event) => setTargetRate(Number(event.target.value))}
-                  className="rounded border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100"
+                  className="rounded border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-100"
                 />
               </label>
-              <label className="grid gap-1 text-xs text-slate-400">
+              <label className="grid gap-1 text-xs text-zinc-400">
                 max trials (smoke test)
                 <input
                   value={maxTrials}
                   onChange={(event) => setMaxTrials(event.target.value)}
                   placeholder="all"
-                  className="rounded border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100"
+                  className="rounded border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-100"
                 />
               </label>
             </div>
-            <label className="flex items-center gap-2 text-xs text-slate-400">
+            <label className="flex items-center gap-2 text-xs text-zinc-400">
               <input
                 type="checkbox"
                 checked={force}
@@ -283,7 +284,7 @@ export function PennsieveOperations() {
               type="button"
               disabled={busy || !inputPath || !outputPath}
               onClick={() => void startImport()}
-              className="w-fit rounded-full bg-teal-300 px-4 py-2 text-sm font-medium text-slate-950 disabled:opacity-50"
+              className="w-fit rounded-full bg-zinc-300 px-4 py-2 text-sm font-medium text-zinc-950 disabled:opacity-50"
             >
               Start import job
             </button>
@@ -293,9 +294,9 @@ export function PennsieveOperations() {
             {jobs.slice(0, 5).map((job) => {
               const progress = job.progress_total ? job.progress_completed / job.progress_total : 0;
               return (
-                <article key={job.job_id} className="rounded-lg border border-slate-800 p-3">
+                <article key={job.job_id} className="rounded-lg border border-zinc-800 p-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-xs text-slate-300">
+                    <span className="font-mono text-xs text-zinc-300">
                       {job.job_id.length <= 12 ? job.job_id : job.job_id.slice(0, 8)} · {job.kind}
                     </span>
                     <span
@@ -304,20 +305,20 @@ export function PennsieveOperations() {
                       {job.status}
                     </span>
                   </div>
-                  <div className="mt-3 h-1.5 overflow-hidden rounded bg-slate-800">
+                  <div className="mt-3 h-1.5 overflow-hidden rounded bg-zinc-800">
                     <div
-                      className="h-full bg-teal-300 transition-all"
+                      className="h-full bg-zinc-300 transition-all"
                       style={{ width: `${Math.round(progress * 100)}%` }}
                     />
                   </div>
-                  <p className="mt-2 font-mono text-[0.68rem] text-slate-500">
+                  <p className="mt-2 font-mono text-[0.68rem] text-zinc-500">
                     {job.progress_completed}/{job.progress_total} · {job.message}
                   </p>
-                  <p className="mt-1 truncate font-mono text-[0.68rem] text-slate-500">
+                  <p className="mt-1 truncate font-mono text-[0.68rem] text-zinc-500">
                     {job.output_path}
                   </p>
                   {job.error ? (
-                    <p className="mt-2 max-h-20 overflow-auto rounded bg-red-950/40 p-2 font-mono text-[0.65rem] whitespace-pre-wrap text-red-100">
+                    <p className="bg-error/10 text-error mt-2 max-h-20 overflow-auto rounded p-2 font-mono text-[0.65rem] whitespace-pre-wrap">
                       {job.error}
                     </p>
                   ) : null}
@@ -325,7 +326,7 @@ export function PennsieveOperations() {
                     <button
                       type="button"
                       onClick={() => void cancelJob(job.job_id)}
-                      className="mt-2 rounded-full border border-slate-600 px-3 py-1 text-xs text-slate-300"
+                      className="mt-2 rounded-full border border-zinc-600 px-3 py-1 text-xs text-zinc-300"
                     >
                       Cancel queued job
                     </button>
@@ -334,7 +335,7 @@ export function PennsieveOperations() {
               );
             })}
             {!jobs.length ? (
-              <p className="text-sm text-slate-400">
+              <p className="text-sm text-zinc-400">
                 No import jobs yet. Use a small max-trials limit for the first source-file smoke
                 test.
               </p>

@@ -16,6 +16,6 @@ describe('DoseHeatmap', () => {
       />,
     );
     expect(screen.getByText('test')).toBeInTheDocument();
-    expect(screen.getByText('-4.0')).toBeInTheDocument();
+    expect(screen.getByText('−4.0')).toBeInTheDocument();
   });
 });

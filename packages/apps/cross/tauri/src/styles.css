@@ -1,5 +1,12 @@
 @import 'tailwindcss';
 
+@theme {
+  --color-info: oklch(72% 0.13 225);
+  --color-success: oklch(76% 0.17 150);
+  --color-warning: oklch(82% 0.15 85);
+  --color-error: oklch(68% 0.19 25);
+}
+
 :root {
   color-scheme: dark;
   font-family:
@@ -10,8 +17,8 @@
     BlinkMacSystemFont,
     'Segoe UI',
     sans-serif;
-  background: #070b12;
-  color: #e5edf6;
+  background: #000;
+  color: #fff;
 }
 
 body {
@@ -19,20 +26,35 @@ body {
   min-width: 320px;
   min-height: 100vh;
   overflow-x: hidden;
-  background:
-    radial-gradient(circle at top left, rgb(20 184 166 / 12%), transparent 32rem),
-    radial-gradient(circle at top right, rgb(96 165 250 / 10%), transparent 30rem), #070b12;
+  background: #000;
 }
 
 button,
+input,
 select {
   font: inherit;
 }
 
+button,
+a,
+input,
+select {
+  outline-color: rgb(255 255 255 / 70%);
+  outline-offset: 3px;
+}
+
+select,
+input[type='checkbox'] {
+  accent-color: #fff;
+}
+
+::selection {
+  background: #fff;
+  color: #000;
+}
+
 .scientific-panel {
-  min-width: 0;
-  border: 1px solid rgb(148 163 184 / 18%);
-  background: rgb(15 23 42 / 72%);
-  box-shadow: 0 20px 70px rgb(0 0 0 / 24%);
-  backdrop-filter: blur(18px);
+  border: 1px solid rgb(255 255 255 / 10%);
+  background: rgb(10 10 10 / 88%);
+  box-shadow: 0 18px 56px rgb(0 0 0 / 32%);
 }

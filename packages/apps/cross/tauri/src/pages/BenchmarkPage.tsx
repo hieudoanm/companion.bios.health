@@ -34,11 +34,13 @@ export function BenchmarkPage() {
 
   if (error) {
     return (
-      <div className="scientific-panel rounded-xl border-red-400/30 p-8 text-red-200">{error}</div>
+      <div className="scientific-panel border-error/30 bg-error/10 text-error rounded-xl p-8">
+        {error}
+      </div>
     );
   }
   if (!report || !multiseed) {
-    return <div className="scientific-panel rounded-xl p-8 text-slate-300">Loading benchmark…</div>;
+    return <div className="scientific-panel rounded-xl p-8 text-zinc-300">Loading benchmark…</div>;
   }
 
   const gp = report.strategies.find((strategy) => strategy.strategy === 'gp-expected-improvement');
@@ -68,11 +70,11 @@ export function BenchmarkPage() {
         <section className="scientific-panel rounded-xl p-6">
           <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
             <div>
-              <div className="font-mono text-xs tracking-wide text-teal-300 uppercase">
+              <div className="font-mono text-xs tracking-wide text-zinc-300 uppercase">
                 Offline oracle benchmark
               </div>
-              <h2 className="mt-2 text-xl font-medium text-slate-50">Search-strategy comparison</h2>
-              <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300">
+              <h2 className="mt-2 text-xl font-medium text-zinc-50">Search-strategy comparison</h2>
+              <p className="mt-2 max-w-3xl text-sm leading-6 text-zinc-300">
                 Grid search, seeded random search, and Gaussian-process expected improvement each
                 reveal up to {report.budget} cells from the subject-averaged demo response surface.
                 This benchmark compares sample efficiency without interacting with stimulation
@@ -82,19 +84,19 @@ export function BenchmarkPage() {
             <div className="flex shrink-0 flex-wrap gap-2">
               <a
                 href={api.exportUrl('/api/export/report.json')}
-                className="rounded-full border border-teal-300/50 px-4 py-2 text-sm text-teal-200 hover:bg-teal-300 hover:text-slate-950"
+                className="rounded-full border border-zinc-300/50 px-4 py-2 text-sm text-zinc-200 hover:bg-zinc-300 hover:text-zinc-950"
               >
                 JSON report
               </a>
               <a
                 href={api.exportUrl('/api/export/trials.csv')}
-                className="rounded-full border border-slate-600 px-4 py-2 text-sm text-slate-300 hover:border-teal-300 hover:text-teal-200"
+                className="rounded-full border border-zinc-600 px-4 py-2 text-sm text-zinc-300 hover:border-zinc-300 hover:text-zinc-200"
               >
                 Trial CSV
               </a>
               <a
                 href={api.exportUrl('/api/export/benchmarks.csv')}
-                className="rounded-full border border-slate-600 px-4 py-2 text-sm text-slate-300 hover:border-teal-300 hover:text-teal-200"
+                className="rounded-full border border-zinc-600 px-4 py-2 text-sm text-zinc-300 hover:border-zinc-300 hover:text-zinc-200"
               >
                 Benchmark CSV
               </a>
@@ -122,13 +124,13 @@ export function BenchmarkPage() {
         <section className="scientific-panel rounded-xl p-5">
           <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
             <div>
-              <h3 className="text-lg font-medium text-slate-100">Multi-seed robustness</h3>
-              <p className="mt-1 text-xs text-slate-400">
+              <h3 className="text-lg font-medium text-zinc-100">Multi-seed robustness</h3>
+              <p className="mt-1 text-xs text-zinc-400">
                 {multiseed.seeds.length} seeded repetitions per strategy; success means zero final
                 regret within the {multiseed.budget}-evaluation budget.
               </p>
             </div>
-            <div className="font-mono text-xs text-slate-500">
+            <div className="font-mono text-xs text-zinc-500">
               seeds {multiseed.seeds.join(' · ')}
             </div>
           </div>
@@ -136,17 +138,17 @@ export function BenchmarkPage() {
             {multiseed.strategies.map((strategy) => (
               <article
                 key={strategy.strategy}
-                className="rounded-lg border border-slate-800 bg-slate-950/60 p-4"
+                className="rounded-lg border border-zinc-800 bg-zinc-950/60 p-4"
               >
-                <div className="text-sm text-slate-100">{formatStrategy(strategy.strategy)}</div>
-                <div className="mt-3 font-mono text-2xl text-teal-200">
+                <div className="text-sm text-zinc-100">{formatStrategy(strategy.strategy)}</div>
+                <div className="mt-3 font-mono text-2xl text-zinc-200">
                   {strategy.success_count}/{strategy.seed_count}
                 </div>
-                <div className="mt-1 text-xs text-slate-400">
+                <div className="mt-1 text-xs text-zinc-400">
                   {(strategy.success_rate * 100).toFixed(0)}% success · mean regret{' '}
                   {strategy.mean_final_regret_bpm.toFixed(2)} bpm
                 </div>
-                <div className="mt-1 text-xs text-slate-500">
+                <div className="mt-1 text-xs text-zinc-500">
                   mean evaluations to optimum:{' '}
                   {strategy.mean_evaluations_to_optimum?.toFixed(1) ?? 'not reached'}
                 </div>
@@ -164,10 +166,10 @@ export function BenchmarkPage() {
         <BenchmarkChart strategies={report.strategies} />
 
         <section className="scientific-panel min-w-0 overflow-hidden rounded-xl p-5">
-          <h3 className="text-lg font-medium text-slate-100">Evaluation traces</h3>
+          <h3 className="text-lg font-medium text-zinc-100">Evaluation traces</h3>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[48rem] text-left text-sm">
-              <thead className="text-xs tracking-wide text-slate-500 uppercase">
+              <thead className="text-xs tracking-wide text-zinc-500 uppercase">
                 <tr>
                   <th className="py-2 pr-4">Strategy</th>
                   <th className="py-2 pr-4">Best response</th>
@@ -176,22 +178,20 @@ export function BenchmarkPage() {
                   <th className="py-2 pr-4">Final regret</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800">
+              <tbody className="divide-y divide-zinc-800">
                 {report.strategies.map((strategy) => (
                   <tr key={strategy.strategy}>
-                    <td className="py-3 pr-4 text-slate-100">
-                      {formatStrategy(strategy.strategy)}
-                    </td>
-                    <td className="py-3 pr-4 font-mono text-teal-200">
+                    <td className="py-3 pr-4 text-zinc-100">{formatStrategy(strategy.strategy)}</td>
+                    <td className="py-3 pr-4 font-mono text-zinc-200">
                       {strategy.best_response_bpm.toFixed(2)} bpm
                     </td>
-                    <td className="py-3 pr-4 font-mono text-slate-300">
+                    <td className="py-3 pr-4 font-mono text-zinc-300">
                       {strategy.best_frequency_hz} Hz · {strategy.best_current_ma} mA
                     </td>
-                    <td className="py-3 pr-4 font-mono text-slate-300">
+                    <td className="py-3 pr-4 font-mono text-zinc-300">
                       {strategy.evaluations_to_best}
                     </td>
-                    <td className="py-3 pr-4 font-mono text-slate-300">
+                    <td className="py-3 pr-4 font-mono text-zinc-300">
                       {strategy.final_regret_bpm.toFixed(2)} bpm
                     </td>
                   </tr>
@@ -203,16 +203,16 @@ export function BenchmarkPage() {
       </div>
 
       <aside className="scientific-panel h-fit rounded-xl p-5">
-        <h3 className="text-lg font-medium text-slate-100">GP trace detail</h3>
+        <h3 className="text-lg font-medium text-zinc-100">GP trace detail</h3>
         {gp ? (
           <ol className="mt-4 grid gap-2">
             {gp.steps.map((step) => (
               <li
                 key={step.step}
-                className="rounded-lg border border-slate-800 bg-slate-950/60 p-3 font-mono text-xs text-slate-300"
+                className="rounded-lg border border-zinc-800 bg-zinc-950/60 p-3 font-mono text-xs text-zinc-300"
               >
                 <div className="flex justify-between gap-3">
-                  <span className="text-teal-200">#{step.step}</span>
+                  <span className="text-zinc-200">#{step.step}</span>
                   <span>
                     {step.frequency_hz} Hz · {step.current_ma} mA
                   </span>
@@ -225,7 +225,7 @@ export function BenchmarkPage() {
             ))}
           </ol>
         ) : null}
-        <p className="mt-5 text-xs leading-5 text-slate-500">
+        <p className="mt-5 text-xs leading-5 text-zinc-500">
           Expected improvement balances predicted response and surrogate uncertainty. The initial
           two cells are deterministic seed evaluations and count toward the total budget.
         </p>

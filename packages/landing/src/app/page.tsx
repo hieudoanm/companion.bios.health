@@ -1,4 +1,5 @@
 import Image from 'next/image';
+
 const principles = [
   {
     title: 'Local-first',
@@ -30,13 +31,20 @@ export default function Home() {
   return (
     <main className="mx-auto max-w-7xl px-6 py-8">
       <nav className="flex items-center justify-between">
-        <div className="flex items-center gap-3 font-mono text-sm tracking-[0.25em] text-teal-300 uppercase">
-          <Image src="/logo.svg" alt="" width={40} height={40} className="rounded-xl" aria-hidden />
+        <div className="text-base-content/80 flex items-center gap-3 font-mono text-sm tracking-[0.25em] uppercase">
+          <Image
+            src="/logo.svg"
+            alt=""
+            width={40}
+            height={40}
+            className="rounded-xl grayscale"
+            aria-hidden
+          />
           BIOS Companion
         </div>
         <a
           href="https://github.com/hieudoanm/companion.bios.health"
-          className="rounded-full border border-slate-700 px-4 py-2 text-sm text-slate-200 transition hover:border-teal-300 hover:text-teal-200"
+          className="border-base-300 text-base-content/75 hover:border-base-content hover:text-base-content rounded-full border px-4 py-2 text-sm transition"
         >
           Source
         </a>
@@ -44,13 +52,13 @@ export default function Home() {
 
       <section className="grid gap-10 py-20 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
         <div>
-          <div className="font-mono text-sm text-teal-300">
+          <div className="text-info font-mono text-sm">
             Independent · local-first · research only
           </div>
-          <h1 className="mt-5 max-w-4xl text-5xl font-semibold tracking-tight text-slate-50 md:text-7xl">
+          <h1 className="text-base-content mt-5 max-w-4xl text-5xl font-semibold tracking-tight md:text-7xl">
             An open laboratory for neural dosing data.
           </h1>
-          <p className="mt-6 max-w-3xl text-lg leading-8 text-slate-300">
+          <p className="text-base-content/72 mt-6 max-w-3xl text-lg leading-8">
             BIOS Companion explores vagus nerve stimulation, cardiac responses, neural biomarkers,
             and dose-response optimization using public research data and inspectable open-source
             algorithms.
@@ -58,20 +66,20 @@ export default function Home() {
           <div className="mt-8 flex flex-wrap gap-3">
             <a
               href="https://discover.pennsieve.io/datasets/349"
-              className="rounded-full bg-teal-300 px-5 py-3 font-medium text-slate-950"
+              className="bg-primary text-primary-content hover:bg-base-content rounded-full px-5 py-3 font-medium transition"
             >
               Explore the public dataset
             </a>
             <a
               href="https://sparc.science/datasets/325"
-              className="rounded-full border border-slate-600 px-5 py-3 text-slate-100"
+              className="border-base-300 text-base-content hover:border-base-content rounded-full border px-5 py-3 transition"
             >
               VNS calibrator simulation
             </a>
           </div>
         </div>
         <div className="panel rounded-3xl p-6">
-          <div className="font-mono text-xs tracking-wide text-slate-400 uppercase">
+          <div className="text-base-content/55 font-mono text-xs tracking-wide uppercase">
             Signal path
           </div>
           <div className="mt-5 grid gap-3">
@@ -84,10 +92,12 @@ export default function Home() {
               'benchmarked evidence',
             ].map((item, index) => (
               <div key={item} className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full border border-teal-300/40 font-mono text-teal-200">
+                <div className="border-base-content/25 text-base-content/75 flex h-9 w-9 items-center justify-center rounded-full border font-mono">
                   {index + 1}
                 </div>
-                <div className="rounded-lg bg-slate-950/70 px-4 py-3 text-slate-100">{item}</div>
+                <div className="bg-base-100/70 text-base-content border-base-content/8 rounded-lg border px-4 py-3">
+                  {item}
+                </div>
               </div>
             ))}
           </div>
@@ -97,19 +107,19 @@ export default function Home() {
       <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {principles.map((principle) => (
           <article key={principle.title} className="panel rounded-2xl p-5">
-            <h2 className="text-lg font-medium text-slate-50">{principle.title}</h2>
-            <p className="mt-3 text-sm leading-6 text-slate-300">{principle.body}</p>
+            <h2 className="text-base-content text-lg font-medium">{principle.title}</h2>
+            <p className="text-base-content/70 mt-3 text-sm leading-6">{principle.body}</p>
           </article>
         ))}
       </section>
 
       <section className="grid gap-8 py-16 lg:grid-cols-2">
         <div>
-          <div className="font-mono text-sm text-teal-300">Architecture</div>
-          <h2 className="mt-3 text-3xl font-semibold text-slate-50">
+          <div className="text-base-content/60 font-mono text-sm">Architecture</div>
+          <h2 className="text-base-content mt-3 text-3xl font-semibold">
             Built like a scientific instrument.
           </h2>
-          <p className="mt-4 leading-7 text-slate-300">
+          <p className="text-base-content/72 mt-4 leading-7">
             The project follows the architecture suggested by modern neuromodulation products: a
             TypeScript scientific interface, an async Python analysis layer, explicit data
             contracts, reproducible local storage, versioned HDF5 exchange artifacts, real
@@ -122,21 +132,21 @@ export default function Home() {
           {layers.map(([name, role]) => (
             <div
               key={name}
-              className="flex items-center justify-between border-b border-slate-800 py-3 last:border-0"
+              className="border-base-300 flex items-center justify-between border-b py-3 last:border-0"
             >
-              <span className="font-mono text-sm text-teal-200">{name}</span>
-              <span className="text-sm text-slate-300">{role}</span>
+              <span className="text-base-content/85 font-mono text-sm">{name}</span>
+              <span className="text-base-content/65 text-sm">{role}</span>
             </div>
           ))}
         </div>
       </section>
 
       <section className="panel rounded-3xl p-6">
-        <div className="font-mono text-sm text-amber-300">Safety and scope</div>
-        <h2 className="mt-3 text-2xl font-semibold text-slate-50">
+        <div className="text-warning font-mono text-sm">Safety and scope</div>
+        <h2 className="text-base-content mt-3 text-2xl font-semibold">
           Research software, not a medical device.
         </h2>
-        <p className="mt-4 max-w-5xl leading-7 text-slate-300">
+        <p className="text-base-content/72 mt-4 max-w-5xl leading-7">
           BIOS Companion is independent community software. It is not affiliated with or endorsed by
           BIOS Health. It does not control stimulation hardware, does not make diagnostic or
           therapeutic claims, and must not be used to choose human stimulation parameters. The
@@ -144,7 +154,7 @@ export default function Home() {
         </p>
       </section>
 
-      <footer className="py-10 text-sm text-slate-500">
+      <footer className="text-base-content/50 py-10 text-sm">
         Independent open-source research software. Dataset attribution remains with the original
         authors.
       </footer>

@@ -6,6 +6,8 @@ import { formatPercent, formatSigned } from '../lib/format';
 import { api } from '../lib/api';
 import type { TrialDetail, TrialSummary } from '../types';
 
+const neuralTraceDash = [7, 5];
+
 interface SignalsPageProps {
   trials: TrialSummary[];
   selectedTrialId: string;
@@ -61,10 +63,10 @@ export function SignalsPage({
         <TrialSelector trials={trials} selectedTrialId={selectedTrialId} onChange={onSelectTrial} />
       </div>
       {error ? (
-        <div className="rounded-xl border border-red-400/30 p-4 text-red-200">{error}</div>
+        <div className="border-error/30 bg-error/10 text-error rounded-xl border p-4">{error}</div>
       ) : null}
       {!detail ? (
-        <div className="scientific-panel rounded-xl p-8 text-slate-300">Loading trial…</div>
+        <div className="scientific-panel rounded-xl p-8 text-zinc-300">Loading trial…</div>
       ) : (
         <>
           <div className="grid gap-4 md:grid-cols-4">
@@ -94,52 +96,52 @@ export function SignalsPage({
           {hasProvenance ? (
             <section className="scientific-panel rounded-xl p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="font-mono text-xs tracking-wide text-teal-300 uppercase">
+                <div className="font-mono text-xs tracking-wide text-zinc-300 uppercase">
                   Trial provenance and stimulation parameters
                 </div>
                 <button
                   type="button"
                   onClick={onOpenMethods}
-                  className="rounded-full border border-teal-300/40 px-3 py-1 text-xs text-teal-200 hover:bg-teal-300 hover:text-slate-950"
+                  className="rounded-full border border-zinc-300/40 px-3 py-1 text-xs text-zinc-200 hover:bg-zinc-300 hover:text-zinc-950"
                 >
                   Interpretation guide
                 </button>
               </div>
-              <dl className="mt-4 grid gap-3 font-mono text-xs text-slate-400 sm:grid-cols-2 lg:grid-cols-4">
+              <dl className="mt-4 grid gap-3 font-mono text-xs text-zinc-400 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
-                  <dt className="text-slate-500">train duration</dt>
-                  <dd className="mt-1 text-sm text-slate-200">
+                  <dt className="text-zinc-500">train duration</dt>
+                  <dd className="mt-1 text-sm text-zinc-200">
                     {detail.stimulation_duration_s?.toFixed(1) ?? '—'} s
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-slate-500">pulse width</dt>
-                  <dd className="mt-1 text-sm text-slate-200">
+                  <dt className="text-zinc-500">pulse width</dt>
+                  <dd className="mt-1 text-sm text-zinc-200">
                     {detail.pulse_width_us?.toFixed(0) ?? '—'} µs
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-slate-500">polarity / shape</dt>
-                  <dd className="mt-1 text-sm text-slate-200">
+                  <dt className="text-zinc-500">polarity / shape</dt>
+                  <dd className="mt-1 text-sm text-zinc-200">
                     {detail.polarity ?? '—'} · {detail.stim_shape ?? '—'}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-slate-500">neural / ECG channel</dt>
-                  <dd className="mt-1 text-sm text-slate-200">
+                  <dt className="text-zinc-500">neural / ECG channel</dt>
+                  <dd className="mt-1 text-sm text-zinc-200">
                     {detail.neural_channel ?? 'synthetic'} · {detail.ecg_column ?? 'synthetic'}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-slate-500">source rates</dt>
-                  <dd className="mt-1 text-sm text-slate-200">
+                  <dt className="text-zinc-500">source rates</dt>
+                  <dd className="mt-1 text-sm text-zinc-200">
                     ECG {detail.source_ecg_sample_rate_hz?.toFixed(0) ?? '—'} Hz · neural{' '}
                     {detail.source_neural_sample_rate_hz?.toFixed(0) ?? '—'} Hz
                   </dd>
                 </div>
                 <div className="sm:col-span-2 lg:col-span-3">
-                  <dt className="text-slate-500">source trial</dt>
-                  <dd className="mt-1 text-sm break-all text-slate-200">
+                  <dt className="text-zinc-500">source trial</dt>
+                  <dd className="mt-1 text-sm break-all text-zinc-200">
                     {detail.source_trial_id ?? 'deterministic synthetic trial'}
                   </dd>
                 </div>
@@ -150,7 +152,7 @@ export function SignalsPage({
             title="ECG"
             time={detail.time_s}
             values={detail.ecg}
-            color="#2dd4bf"
+            color="#f4f4f5"
             unit="a.u."
             stimulationOnsetS={detail.stimulation_onset_s}
             syncKey="trial-signals"
@@ -160,8 +162,9 @@ export function SignalsPage({
             title="Vagus nerve recording"
             time={detail.time_s}
             values={detail.neural}
-            color="#93c5fd"
+            color="#a1a1aa"
             unit="a.u."
+            dash={neuralTraceDash}
             stimulationOnsetS={detail.stimulation_onset_s}
             syncKey="trial-signals"
           />

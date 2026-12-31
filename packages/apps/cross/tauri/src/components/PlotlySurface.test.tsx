@@ -21,7 +21,6 @@ describe('PlotlySurface', () => {
           [-3, -4],
         ]}
         zLabel="Δ bpm"
-        colorScale="teal"
       />,
     );
     expect(screen.getByText('Gaussian-process posterior mean surface')).toBeInTheDocument();

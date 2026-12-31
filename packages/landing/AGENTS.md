@@ -24,6 +24,9 @@ pnpm e2e:screenshots      # after pnpm build
   them.
 - Keep copy explicit that the project is independent, research-only,
   non-clinical, and not affiliated with BIOS Health.
+- Styling follows the shared monochrome companion design system: Tailwind CSS
+  utilities, daisyUI `bios-dark`/`bios-light` themes, black/white neutral
+  roles, and reserved hues only for info, success, warning, and error states.
 
 ## Validation
 

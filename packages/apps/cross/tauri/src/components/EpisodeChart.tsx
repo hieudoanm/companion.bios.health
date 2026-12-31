@@ -38,19 +38,32 @@ export function EpisodeChart({ steps }: EpisodeChartProps) {
     <section className="scientific-panel rounded-xl p-4">
       <div className="mb-4 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
         <div>
-          <h3 className="font-medium text-slate-100">
-            Oracle evaluations and best-so-far response
-          </h3>
-          <p className="mt-1 text-xs text-slate-400">
-            Blue points are revealed oracle responses; the teal trace is the incumbent best.
+          <h3 className="font-medium text-zinc-100">Oracle evaluations and best-so-far response</h3>
+          <p className="mt-1 text-xs text-zinc-400">
+            Dashed gray points are revealed oracle responses; the solid white trace is the incumbent
+            best.
           </p>
         </div>
-        <div className="flex gap-3 text-xs text-slate-300">
+        <div className="flex gap-3 text-xs text-zinc-300">
           <span className="inline-flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-sky-400" /> evaluation
+            <svg width="24" height="8" aria-hidden="true">
+              <line
+                x1="1"
+                x2="23"
+                y1="4"
+                y2="4"
+                stroke="#a1a1aa"
+                strokeWidth="2"
+                strokeDasharray="5 5"
+              />
+            </svg>
+            evaluation
           </span>
           <span className="inline-flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-teal-300" /> best so far
+            <svg width="24" height="8" aria-hidden="true">
+              <line x1="1" x2="23" y1="4" y2="4" stroke="#f4f4f5" strokeWidth="3" />
+            </svg>
+            best so far
           </span>
         </div>
       </div>
@@ -59,7 +72,7 @@ export function EpisodeChart({ steps }: EpisodeChartProps) {
           role="img"
           aria-label="Optimization episode oracle evaluations"
           viewBox={`0 0 ${width} ${height}`}
-          className="h-80 min-w-[42rem] rounded bg-slate-950/70"
+          className="h-80 min-w-[42rem] rounded bg-black/70"
         >
           {[0, 0.5, 1].map((fraction) => {
             const y = paddingTop + plotHeight * fraction;
@@ -71,10 +84,10 @@ export function EpisodeChart({ steps }: EpisodeChartProps) {
                   x2={width - paddingRight}
                   y1={y}
                   y2={y}
-                  stroke="rgba(148,163,184,0.16)"
+                  stroke="rgba(255,255,255,0.12)"
                   strokeDasharray="4 6"
                 />
-                <text x="10" y={y + 4} fill="#64748b" fontSize="11" fontFamily="monospace">
+                <text x="10" y={y + 4} fill="#71717a" fontSize="11" fontFamily="monospace">
                   {value.toFixed(1)}
                 </text>
               </g>
@@ -89,13 +102,13 @@ export function EpisodeChart({ steps }: EpisodeChartProps) {
                   x2={x}
                   y1={paddingTop + plotHeight}
                   y2={paddingTop + plotHeight + 6}
-                  stroke="#475569"
+                  stroke="#52525b"
                 />
                 <text
                   x={x}
                   y={height - 16}
                   textAnchor="middle"
-                  fill="#64748b"
+                  fill="#71717a"
                   fontSize="11"
                   fontFamily="monospace"
                 >
@@ -109,12 +122,12 @@ export function EpisodeChart({ steps }: EpisodeChartProps) {
             x2={width - paddingRight}
             y1={paddingTop + plotHeight}
             y2={paddingTop + plotHeight}
-            stroke="#475569"
+            stroke="#52525b"
           />
           <path
             d={path(steps.map((step) => step.best_response_bpm))}
             fill="none"
-            stroke="#2dd4bf"
+            stroke="#f4f4f5"
             strokeWidth="3"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -122,12 +135,12 @@ export function EpisodeChart({ steps }: EpisodeChartProps) {
           <path
             d={path(steps.map((step) => step.response_bpm))}
             fill="none"
-            stroke="#38bdf8"
+            stroke="#a1a1aa"
             strokeWidth="2"
             strokeDasharray="5 5"
             strokeLinecap="round"
             strokeLinejoin="round"
-            opacity="0.8"
+            opacity="0.9"
           />
           {steps.map((step) => {
             const [x, y] = point(step.step, step.response_bpm);
@@ -138,8 +151,8 @@ export function EpisodeChart({ steps }: EpisodeChartProps) {
                 cx={x}
                 cy={y}
                 r={improvement ? 5 : 4}
-                fill={improvement ? '#fbbf24' : '#38bdf8'}
-                stroke="#0f172a"
+                fill={improvement ? '#ffffff' : '#a1a1aa'}
+                stroke="#000000"
                 strokeWidth="1.5"
               >
                 <title>
@@ -149,14 +162,14 @@ export function EpisodeChart({ steps }: EpisodeChartProps) {
               </circle>
             );
           })}
-          <text x={width / 2} y={height - 2} textAnchor="middle" fill="#94a3b8" fontSize="12">
+          <text x={width / 2} y={height - 2} textAnchor="middle" fill="#a1a1aa" fontSize="12">
             oracle evaluation
           </text>
           <text
             x="16"
             y={height / 2}
             textAnchor="middle"
-            fill="#94a3b8"
+            fill="#a1a1aa"
             fontSize="12"
             transform={`rotate(-90 16 ${height / 2})`}
           >

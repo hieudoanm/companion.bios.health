@@ -43,9 +43,10 @@ Canonical SVG branding lives in `assets/branding/svg/`. Raster icons, package
 copies, Tauri icons, and screenshots are generated artifacts. Production
 screenshots are captured by Playwright scripts from built artifacts; workbench
 API traffic is routed to committed deterministic fixtures so captures do not
-depend on a running Python service. `pnpm --filter @bios-companion/tauri e2e:fixtures`
-regenerates those fixtures by starting the real API against an isolated temporary
-experiment journal.
+depend on a running Python service. Workbench images are split into
+`screenshots/desktop/` and `screenshots/mobile/` by form factor.
+`pnpm --filter @bios-companion/tauri e2e:fixtures` regenerates those fixtures by
+starting the real API against an isolated temporary experiment journal.
 
 ## Data policy
 

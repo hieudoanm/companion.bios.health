@@ -25,19 +25,19 @@ export function MethodsPage() {
       <section className="scientific-panel rounded-xl p-5">
         <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <div className="font-mono text-xs tracking-wide text-teal-300 uppercase">
+            <div className="font-mono text-xs tracking-wide text-zinc-300 uppercase">
               Anatomy and interpretation
             </div>
-            <h2 className="mt-2 text-2xl font-medium text-slate-50">
+            <h2 className="mt-2 text-2xl font-medium text-zinc-50">
               Vagus–heart pathway orientation
             </h2>
-            <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400">
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-zinc-400">
               Simplified educational orientation for the public porcine experiment. It is not a
               scaled anatomical atlas and must not be used for surgical, stimulation, or clinical
               inference.
             </p>
           </div>
-          <span className="rounded-full border border-amber-300/30 px-3 py-1 font-mono text-xs text-amber-200">
+          <span className="border-info/30 text-info rounded-full border px-3 py-1 font-mono text-xs">
             porcine research data
           </span>
         </div>
@@ -47,15 +47,15 @@ export function MethodsPage() {
       <section className="grid gap-4 md:grid-cols-2">
         {methodCards.map((card) => (
           <article key={card.title} className="scientific-panel rounded-xl p-5">
-            <h3 className="font-medium text-slate-100">{card.title}</h3>
-            <p className="mt-3 text-sm leading-6 text-slate-300">{card.body}</p>
+            <h3 className="font-medium text-zinc-100">{card.title}</h3>
+            <p className="mt-3 text-sm leading-6 text-zinc-300">{card.body}</p>
           </article>
         ))}
       </section>
 
-      <section className="rounded-xl border border-amber-300/20 bg-amber-300/10 p-5">
-        <h3 className="font-medium text-amber-100">Safety boundary</h3>
-        <p className="mt-2 text-sm leading-6 text-amber-50">
+      <section className="border-warning/20 bg-warning/10 rounded-xl border p-5">
+        <h3 className="text-warning font-medium">Safety boundary</h3>
+        <p className="mt-2 text-sm leading-6 text-zinc-100">
           BIOS Companion is independent research and education software. It is not a medical device,
           does not control stimulation hardware, and does not provide diagnostic, therapeutic,
           clinical dosing, or human personalization recommendations.

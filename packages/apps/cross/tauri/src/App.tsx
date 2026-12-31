@@ -73,14 +73,19 @@ export default function App() {
     <div className="mx-auto min-h-screen max-w-7xl px-5 py-6">
       <header className="mb-6 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <div className="mb-2 font-mono text-xs tracking-[0.3em] text-teal-300 uppercase">
+          <div className="mb-2 font-mono text-xs tracking-[0.3em] text-zinc-300 uppercase">
             Local-first neural dosing workbench
           </div>
           <div className="flex items-center gap-3">
-            <img src="/logo.svg" alt="" className="h-11 w-11 rounded-xl" aria-hidden="true" />
-            <h1 className="text-3xl font-semibold tracking-tight text-slate-50">BIOS Companion</h1>
+            <img
+              src="/logo.svg"
+              alt=""
+              className="h-11 w-11 rounded-xl grayscale"
+              aria-hidden="true"
+            />
+            <h1 className="text-3xl font-semibold tracking-tight text-zinc-50">BIOS Companion</h1>
           </div>
-          <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400">
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-zinc-400">
             Independent research software for inspecting vagus-nerve stimulation, cardiac response,
             neural biomarkers, and dose-response optimization. Not a medical device.
           </p>
@@ -93,8 +98,8 @@ export default function App() {
               onClick={() => setView(item.id)}
               className={`rounded-full border px-4 py-2 text-sm transition ${
                 view === item.id
-                  ? 'border-teal-300 bg-teal-300 text-slate-950'
-                  : 'border-slate-700 bg-slate-950/60 text-slate-300 hover:border-slate-500'
+                  ? 'border-zinc-300 bg-zinc-300 text-zinc-950'
+                  : 'border-zinc-700 bg-zinc-950/60 text-zinc-300 hover:border-zinc-500'
               }`}
             >
               {item.label}
@@ -104,12 +109,12 @@ export default function App() {
       </header>
 
       {loading ? (
-        <main className="scientific-panel rounded-xl p-8 text-slate-300">Loading local API…</main>
+        <main className="scientific-panel rounded-xl p-8 text-zinc-300">Loading local API…</main>
       ) : error ? (
-        <main className="scientific-panel rounded-xl border-red-400/30 p-8">
-          <h2 className="text-lg font-medium text-red-200">Local API unavailable</h2>
-          <p className="mt-2 text-sm text-slate-300">{error}</p>
-          <pre className="mt-4 overflow-x-auto rounded-lg bg-slate-950 p-4 text-sm text-teal-200">
+        <main className="scientific-panel border-error/30 bg-error/10 rounded-xl p-8">
+          <h2 className="text-error text-lg font-medium">Local API unavailable</h2>
+          <p className="mt-2 text-sm text-zinc-300">{error}</p>
+          <pre className="mt-4 overflow-x-auto rounded-lg bg-zinc-950 p-4 text-sm text-zinc-200">
             cd packages/server/api && uv sync --group dev && uv run bios-api
           </pre>
         </main>

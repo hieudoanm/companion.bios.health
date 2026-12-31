@@ -37,16 +37,16 @@ export function DatasetPage({ datasets, trials, source, cache }: DatasetPageProp
         <section key={dataset.id} className="scientific-panel rounded-xl p-6">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div>
-              <div className="font-mono text-xs tracking-wide text-teal-300 uppercase">
+              <div className="font-mono text-xs tracking-wide text-zinc-300 uppercase">
                 Source dataset manifest
               </div>
-              <h2 className="mt-2 text-2xl font-medium text-slate-50">{dataset.title}</h2>
-              <p className="mt-3 max-w-4xl text-sm leading-6 text-slate-300">
+              <h2 className="mt-2 text-2xl font-medium text-zinc-50">{dataset.title}</h2>
+              <p className="mt-3 max-w-4xl text-sm leading-6 text-zinc-300">
                 {dataset.description}
               </p>
             </div>
             <a
-              className="rounded-full border border-teal-300/50 px-4 py-2 text-sm text-teal-200 hover:bg-teal-300 hover:text-slate-950"
+              className="rounded-full border border-zinc-300/50 px-4 py-2 text-sm text-zinc-200 hover:bg-zinc-300 hover:text-zinc-950"
               href={dataset.url}
               target="_blank"
               rel="noreferrer"
@@ -56,21 +56,21 @@ export function DatasetPage({ datasets, trials, source, cache }: DatasetPageProp
           </div>
           <dl className="mt-6 grid gap-4 text-sm md:grid-cols-3">
             <div>
-              <dt className="text-slate-500">License</dt>
-              <dd className="mt-1 text-slate-200">{dataset.license}</dd>
+              <dt className="text-zinc-500">License</dt>
+              <dd className="mt-1 text-zinc-200">{dataset.license}</dd>
             </div>
             <div>
-              <dt className="text-slate-500">DOI</dt>
-              <dd className="mt-1 font-mono text-slate-200">{dataset.doi}</dd>
+              <dt className="text-zinc-500">DOI</dt>
+              <dd className="mt-1 font-mono text-zinc-200">{dataset.doi}</dd>
             </div>
             <div>
-              <dt className="text-slate-500">Species / subjects</dt>
-              <dd className="mt-1 text-slate-200">
+              <dt className="text-zinc-500">Species / subjects</dt>
+              <dd className="mt-1 text-zinc-200">
                 {dataset.species} / {dataset.subjects}
               </dd>
             </div>
           </dl>
-          <p className="mt-6 rounded-lg border border-amber-300/20 bg-amber-300/10 p-4 text-sm leading-6 text-amber-100">
+          <p className="mt-6 rounded-lg border border-white/10 bg-white/[0.03] p-4 text-sm leading-6 text-zinc-300">
             {dataset.citation}
           </p>
         </section>
@@ -78,8 +78,8 @@ export function DatasetPage({ datasets, trials, source, cache }: DatasetPageProp
 
       {strongest ? (
         <section className="scientific-panel rounded-xl p-6">
-          <h2 className="text-xl font-medium text-slate-50">Largest demo cardiac response</h2>
-          <p className="mt-3 text-sm leading-6 text-slate-300">
+          <h2 className="text-xl font-medium text-zinc-50">Largest demo cardiac response</h2>
+          <p className="mt-3 text-sm leading-6 text-zinc-300">
             {strongest.trial_id}: {strongest.ecg_analysis.delta_bpm.toFixed(1)} bpm change at{' '}
             {strongest.frequency_hz} Hz and {strongest.current_ma} mA. This is synthetic development
             data; it demonstrates the analysis path and is not experimental evidence.
@@ -90,50 +90,50 @@ export function DatasetPage({ datasets, trials, source, cache }: DatasetPageProp
       <section className="scientific-panel rounded-xl p-6">
         <div className="grid gap-5 lg:grid-cols-[1fr_26rem]">
           <div>
-            <div className="font-mono text-xs tracking-wide text-teal-300 uppercase">
+            <div className="font-mono text-xs tracking-wide text-zinc-300 uppercase">
               Pennsieve acquisition cache
             </div>
-            <h2 className="mt-2 text-xl font-medium text-slate-50">
+            <h2 className="mt-2 text-xl font-medium text-zinc-50">
               {cache.populated ? 'Metadata cache populated' : 'Metadata cache not populated'}
             </h2>
-            <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300">
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-zinc-300">
               Recursive inventory and conservative downloads use the public Pennsieve Discover API.
               Metadata and documentation are small enough for routine local caching; the two
               multi-gigabyte neural data payloads require an explicit opt-in.
             </p>
-            <dl className="mt-4 grid gap-3 font-mono text-xs text-slate-400 sm:grid-cols-3">
+            <dl className="mt-4 grid gap-3 font-mono text-xs text-zinc-400 sm:grid-cols-3">
               <div>
-                <dt className="text-slate-500">files cached</dt>
-                <dd className="mt-1 text-lg text-teal-200">{cache.file_count}</dd>
+                <dt className="text-zinc-500">files cached</dt>
+                <dd className="mt-1 text-lg text-zinc-200">{cache.file_count}</dd>
               </div>
               <div>
-                <dt className="text-slate-500">cached bytes</dt>
-                <dd className="mt-1 text-lg text-teal-200">{formatBytes(cache.total_bytes)}</dd>
+                <dt className="text-zinc-500">cached bytes</dt>
+                <dd className="mt-1 text-lg text-zinc-200">{formatBytes(cache.total_bytes)}</dd>
               </div>
               <div>
-                <dt className="text-slate-500">dataset/version</dt>
-                <dd className="mt-1 text-lg text-teal-200">
+                <dt className="text-zinc-500">dataset/version</dt>
+                <dd className="mt-1 text-lg text-zinc-200">
                   {cache.dataset_id}/v{cache.version_id}
                 </dd>
               </div>
             </dl>
           </div>
-          <div className="min-w-0 rounded-lg border border-slate-800 bg-slate-950/70 p-4">
-            <div className="mb-2 font-mono text-xs text-slate-500">acquire metadata</div>
-            <pre className="overflow-x-auto text-xs leading-6 text-teal-100">{`cd packages/libs/python/biosdata
+          <div className="min-w-0 rounded-lg border border-zinc-800 bg-zinc-950/70 p-4">
+            <div className="mb-2 font-mono text-xs text-zinc-500">acquire metadata</div>
+            <pre className="overflow-x-auto text-xs leading-6 text-zinc-100">{`cd packages/libs/python/biosdata
 uv run biosdata-pennsieve inventory
 uv run biosdata-pennsieve download`}</pre>
-            <div className="mt-3 mb-2 font-mono text-xs text-slate-500">
+            <div className="mt-3 mb-2 font-mono text-xs text-zinc-500">
               explicit large-data opt-in
             </div>
-            <pre className="overflow-x-auto text-xs leading-6 text-amber-100">{`uv run biosdata-pennsieve download --include-large`}</pre>
-            <div className="mt-3 mb-2 font-mono text-xs text-slate-500">
+            <pre className="overflow-x-auto text-xs leading-6 text-zinc-100">{`uv run biosdata-pennsieve download --include-large`}</pre>
+            <div className="mt-3 mb-2 font-mono text-xs text-zinc-500">
               normalize a subject HDF5
             </div>
-            <pre className="overflow-x-auto text-xs leading-6 text-sky-100">{`uv run biosdata-import-pennsieve \
+            <pre className="overflow-x-auto text-xs leading-6 text-zinc-100">{`uv run biosdata-import-pennsieve \
   ~/.cache/bios-companion/pennsieve-349/version-1/raw/files/primary/sub-2/subject-2.hdf5 \
   /tmp/subject-2-5khz.h5 --target-rate 5000`}</pre>
-            <p className="mt-3 font-mono text-[0.68rem] break-all text-slate-500">
+            <p className="mt-3 font-mono text-[0.68rem] break-all text-zinc-500">
               {cache.cache_dir}
             </p>
           </div>
@@ -145,38 +145,38 @@ uv run biosdata-pennsieve download`}</pre>
       <section className="scientific-panel rounded-xl p-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
-            <div className="font-mono text-xs tracking-wide text-teal-300 uppercase">
+            <div className="font-mono text-xs tracking-wide text-zinc-300 uppercase">
               Local data source
             </div>
-            <h2 className="mt-2 text-xl font-medium text-slate-50">
+            <h2 className="mt-2 text-xl font-medium text-zinc-50">
               {source.kind === 'hdf5' ? 'HDF5 trial store' : 'Synthetic trial generator'}
             </h2>
-            <p className="mt-2 max-w-3xl font-mono text-xs break-all text-slate-400">
+            <p className="mt-2 max-w-3xl font-mono text-xs break-all text-zinc-400">
               {source.detail} · {source.trial_count} trials loaded
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
             <a
               href={api.exportUrl('/api/export/trials.csv')}
-              className="rounded-full bg-teal-300 px-4 py-2 text-sm font-medium text-slate-950"
+              className="rounded-full bg-zinc-300 px-4 py-2 text-sm font-medium text-zinc-950"
             >
               Download trial CSV
             </a>
             <a
               href={api.exportUrl('/api/export/report.json')}
-              className="rounded-full border border-slate-600 px-4 py-2 text-sm text-slate-300 hover:border-teal-300 hover:text-teal-200"
+              className="rounded-full border border-zinc-600 px-4 py-2 text-sm text-zinc-300 hover:border-zinc-300 hover:text-zinc-200"
             >
               Download JSON report
             </a>
             <a
               href={api.exportUrl('/api/export/report.svg')}
-              className="rounded-full border border-slate-600 px-4 py-2 text-sm text-slate-300 hover:border-teal-300 hover:text-teal-200"
+              className="rounded-full border border-zinc-600 px-4 py-2 text-sm text-zinc-300 hover:border-zinc-300 hover:text-zinc-200"
             >
               SVG report
             </a>
             <a
               href={api.exportUrl('/api/export/report.pdf')}
-              className="rounded-full border border-slate-600 px-4 py-2 text-sm text-slate-300 hover:border-teal-300 hover:text-teal-200"
+              className="rounded-full border border-zinc-600 px-4 py-2 text-sm text-zinc-300 hover:border-zinc-300 hover:text-zinc-200"
             >
               PDF report
             </a>

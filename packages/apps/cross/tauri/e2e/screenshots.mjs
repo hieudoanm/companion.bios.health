@@ -1,13 +1,13 @@
 /**
  * E2E screenshot capture — renders the production Vite bundle (dist/) in
  * headless Chromium with deterministic API fixtures and saves desktop/mobile
- * PNGs into ../screenshots/.
+ * PNGs into ../screenshots/desktop/ and ../screenshots/mobile/.
  *
  * Usage: pnpm e2e:screenshots   (run `pnpm build` first if dist/ is stale)
  */
 
 import { createServer } from 'node:http';
-import { mkdir, readFile, stat } from 'node:fs/promises';
+import { mkdir, readFile, readdir, stat, unlink } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
@@ -208,7 +208,14 @@ if (!(await stat(DIST_DIR).catch(() => null))?.isDirectory()) {
   throw new Error(`production bundle not found at ${DIST_DIR}; run pnpm build first`);
 }
 
-await mkdir(SHOTS_DIR, { recursive: true });
+await mkdir(join(SHOTS_DIR, 'desktop'), { recursive: true });
+await mkdir(join(SHOTS_DIR, 'mobile'), { recursive: true });
+for (const directory of ['desktop', 'mobile']) {
+  const outputDirectory = join(SHOTS_DIR, directory);
+  for (const file of await readdir(outputDirectory)) {
+    if (file.endsWith('.png')) await unlink(join(outputDirectory, file));
+  }
+}
 const server = await serve();
 const base = `http://127.0.0.1:${server.address().port}`;
 const browser = await chromium.launch();
@@ -218,75 +225,78 @@ try {
     viewport: { width: 1600, height: 980 },
     deviceScaleFactor: 2,
   });
-  await capture(desktop.page, '00-dataset-desktop.png');
-  await capture(desktop.page, '08-dataset-full-desktop.png', { fullPage: true });
+  await capture(desktop.page, 'desktop/00-dataset.png');
+  await capture(desktop.page, 'desktop/01-dataset-full.png', { fullPage: true });
   await desktop.page.getByText('Pennsieve acquisition cache').scrollIntoViewIfNeeded();
-  await capture(desktop.page, '09-dataset-acquisition-desktop.png');
+  await capture(desktop.page, 'desktop/02-dataset-acquisition.png');
   await desktop.page.getByText('import completed').scrollIntoViewIfNeeded();
-  await capture(desktop.page, '30-dataset-index-jobs-desktop.png');
+  await capture(desktop.page, 'desktop/03-dataset-index-jobs.png');
   await desktop.page.getByText('Local data source').scrollIntoViewIfNeeded();
-  await capture(desktop.page, '31-dataset-report-exports-desktop.png');
+  await capture(desktop.page, 'desktop/04-dataset-report-exports.png');
   await desktop.page.evaluate(() => window.scrollTo(0, 0));
 
   await desktop.page.getByRole('button', { name: 'Signals' }).click();
   await desktop.page.getByText('R peaks', { exact: true }).waitFor();
   await desktop.page.locator('canvas').first().waitFor();
   await desktop.page.waitForTimeout(500);
-  await capture(desktop.page, '01-signals-desktop.png');
-  await capture(desktop.page, '32-signals-interactive-full-desktop.png', { fullPage: true });
+  await capture(desktop.page, 'desktop/05-signals.png');
+  await capture(desktop.page, 'desktop/06-signals-interactive-full.png', { fullPage: true });
 
   await desktop.page.getByRole('button', { name: 'Dose response' }).click();
   await desktop.page.locator('button[title]').first().click();
-  await capture(desktop.page, '02-dose-response-desktop.png');
+  await capture(desktop.page, 'desktop/07-dose-response.png');
   await desktop.page.getByRole('button', { name: 'Neural amplitude', exact: true }).click();
-  await capture(desktop.page, '18-dose-neural-desktop.png');
+  await capture(desktop.page, 'desktop/08-dose-neural.png');
   await desktop.page.getByRole('button', { name: 'GP mean', exact: true }).click();
-  await capture(desktop.page, '19-dose-gp-mean-desktop.png');
+  await capture(desktop.page, 'desktop/09-dose-gp-mean.png');
   await desktop.page.getByRole('button', { name: 'Uncertainty', exact: true }).click();
-  await capture(desktop.page, '20-dose-uncertainty-desktop.png');
+  await capture(desktop.page, 'desktop/10-dose-uncertainty.png');
   await desktop.page.getByRole('button', { name: 'Acquisition', exact: true }).click();
-  await capture(desktop.page, '21-dose-acquisition-desktop.png');
+  await capture(desktop.page, 'desktop/11-dose-acquisition.png');
   await desktop.page.getByRole('button', { name: '3D GP mean', exact: true }).click();
   await desktop.page.getByText('rotate by dragging', { exact: false }).waitFor();
   await desktop.page.waitForTimeout(1500);
-  await capture(desktop.page, '33-dose-gp-3d-desktop.png');
+  await capture(desktop.page, 'desktop/12-dose-gp-3d.png');
   await desktop.page.getByRole('button', { name: '3D uncertainty', exact: true }).click();
-  await desktop.page.getByText('Three-dimensional posterior standard deviation', {
-    exact: false,
-  }).waitFor();
+  await desktop.page
+    .getByText('Three-dimensional posterior standard deviation', {
+      exact: false,
+    })
+    .waitFor();
   await desktop.page.waitForTimeout(1500);
-  await capture(desktop.page, '34-dose-uncertainty-3d-desktop.png');
+  await capture(desktop.page, 'desktop/13-dose-uncertainty-3d.png');
 
   await desktop.page.getByRole('button', { name: 'Optimizer' }).click();
   await desktop.page.getByText('Prediction trace').waitFor();
-  await capture(desktop.page, '03-optimizer-desktop.png');
+  await capture(desktop.page, 'desktop/14-optimizer.png');
   await desktop.page.getByRole('button', { name: 'Propose next dose' }).click();
   await desktop.page.getByText('predicted mean:', { exact: false }).waitFor();
-  await capture(desktop.page, '04-optimizer-proposal-desktop.png');
+  await capture(desktop.page, 'desktop/15-optimizer-proposal.png');
   await desktop.page
     .getByText('Oracle evaluations and best-so-far response')
     .scrollIntoViewIfNeeded();
-  await capture(desktop.page, '22-optimizer-episode-chart-desktop.png');
+  await capture(desktop.page, 'desktop/16-optimizer-episode-chart.png');
   await desktop.page.getByText('Prediction trace').scrollIntoViewIfNeeded();
-  await capture(desktop.page, '23-optimizer-prediction-trace-desktop.png');
+  await capture(desktop.page, 'desktop/17-optimizer-prediction-trace.png');
   await desktop.page.getByText('Experiment journal').scrollIntoViewIfNeeded();
-  await capture(desktop.page, '24-optimizer-journal-desktop.png');
+  await capture(desktop.page, 'desktop/18-optimizer-journal.png');
   await desktop.page.evaluate(() => window.scrollTo(0, 0));
 
   await desktop.page.getByRole('button', { name: 'Benchmarks' }).click();
   await desktop.page.getByText('Simple regret by oracle evaluation').waitFor();
   await desktop.page.waitForTimeout(500);
-  await capture(desktop.page, '05-benchmarks-desktop.png');
-  await capture(desktop.page, '06-benchmarks-full-desktop.png', { fullPage: true });
+  await capture(desktop.page, 'desktop/19-benchmarks.png');
+  await capture(desktop.page, 'desktop/20-benchmarks-full.png', { fullPage: true });
   await desktop.page.getByText('Evaluation traces').scrollIntoViewIfNeeded();
-  await capture(desktop.page, '07-benchmarks-table-desktop.png');
+  await capture(desktop.page, 'desktop/21-benchmarks-table.png');
   await desktop.page.getByText('Multi-seed robustness').scrollIntoViewIfNeeded();
-  await capture(desktop.page, '15-benchmarks-multiseed-desktop.png');
+  await capture(desktop.page, 'desktop/22-benchmarks-multiseed.png');
   await desktop.page.getByRole('button', { name: 'Methods' }).click();
+  await desktop.page.evaluate(() => window.scrollTo(0, 0));
   await desktop.page.getByText('Vagus–heart pathway orientation').waitFor();
   await desktop.page.waitForTimeout(500);
-  await capture(desktop.page, '35-methods-anatomy-desktop.png');
-  await capture(desktop.page, '36-methods-full-desktop.png', { fullPage: true });
+  await capture(desktop.page, 'desktop/23-methods-anatomy.png');
+  await capture(desktop.page, 'desktop/24-methods-full.png', { fullPage: true });
   await desktop.context.close();
 
   const mobile = await openApp(browser, base, {
@@ -295,45 +305,45 @@ try {
     isMobile: true,
     hasTouch: true,
   });
-  await capture(mobile.page, '10-dataset-mobile.png');
-  await capture(mobile.page, '25-dataset-full-mobile.png', { fullPage: true });
+  await capture(mobile.page, 'mobile/00-dataset.png');
+  await capture(mobile.page, 'mobile/01-dataset-full.png', { fullPage: true });
+  await mobile.page.getByText('Pennsieve acquisition cache').scrollIntoViewIfNeeded();
+  await capture(mobile.page, 'mobile/02-dataset-acquisition.png');
   await mobile.page.getByText('import completed').scrollIntoViewIfNeeded();
-  await capture(mobile.page, '37-dataset-index-jobs-mobile.png');
+  await capture(mobile.page, 'mobile/03-dataset-index-jobs.png');
   await mobile.page.getByRole('button', { name: 'Signals' }).click();
   await mobile.page.getByText('R peaks', { exact: true }).waitFor();
   await mobile.page.waitForTimeout(500);
-  await capture(mobile.page, '11-signals-mobile.png');
-  await capture(mobile.page, '26-signals-full-mobile.png', { fullPage: true });
+  await capture(mobile.page, 'mobile/04-signals.png');
+  await capture(mobile.page, 'mobile/05-signals-full.png', { fullPage: true });
   await mobile.page.getByRole('button', { name: 'Dose response' }).click();
   await mobile.page.waitForTimeout(500);
-  await capture(mobile.page, '12-dose-response-mobile.png');
+  await capture(mobile.page, 'mobile/06-dose-response.png');
   await mobile.page.getByRole('button', { name: 'Uncertainty', exact: true }).click();
-  await capture(mobile.page, '27-dose-uncertainty-mobile.png');
+  await capture(mobile.page, 'mobile/07-dose-uncertainty.png');
   await mobile.page.getByRole('button', { name: '3D GP mean', exact: true }).click();
   await mobile.page.getByText('rotate by dragging', { exact: false }).waitFor();
   await mobile.page.waitForTimeout(1500);
-  await capture(mobile.page, '38-dose-gp-3d-mobile.png');
+  await capture(mobile.page, 'mobile/08-dose-gp-3d.png');
   await mobile.page.getByRole('button', { name: 'Optimizer' }).click();
   await mobile.page.getByText('Prediction trace').waitFor();
   await mobile.page.getByRole('button', { name: 'Propose next dose' }).click();
   await mobile.page.getByText('predicted mean:', { exact: false }).waitFor();
-  await capture(mobile.page, '13-optimizer-mobile.png');
-  await capture(mobile.page, '28-optimizer-full-mobile.png', { fullPage: true });
+  await capture(mobile.page, 'mobile/09-optimizer.png');
+  await capture(mobile.page, 'mobile/10-optimizer-full.png', { fullPage: true });
   await mobile.page.getByText('Experiment journal').scrollIntoViewIfNeeded();
-  await capture(mobile.page, '29-optimizer-journal-mobile.png');
+  await capture(mobile.page, 'mobile/11-optimizer-journal.png');
   await mobile.page.getByRole('button', { name: 'Benchmarks' }).click();
   await mobile.page.getByText('Simple regret by oracle evaluation').waitFor();
   await mobile.page.waitForTimeout(500);
-  await capture(mobile.page, '14-benchmarks-mobile.png');
-  await capture(mobile.page, '16-benchmarks-full-mobile.png', { fullPage: true });
-  await mobile.page.getByRole('button', { name: 'Dataset' }).click();
-  await mobile.page.getByText('Pennsieve acquisition cache').scrollIntoViewIfNeeded();
-  await capture(mobile.page, '17-dataset-acquisition-mobile.png');
+  await capture(mobile.page, 'mobile/12-benchmarks.png');
+  await capture(mobile.page, 'mobile/13-benchmarks-full.png', { fullPage: true });
   await mobile.page.getByRole('button', { name: 'Methods' }).click();
+  await mobile.page.evaluate(() => window.scrollTo(0, 0));
   await mobile.page.getByText('Vagus–heart pathway orientation').waitFor();
   await mobile.page.waitForTimeout(500);
-  await capture(mobile.page, '39-methods-anatomy-mobile.png');
-  await capture(mobile.page, '40-methods-full-mobile.png', { fullPage: true });
+  await capture(mobile.page, 'mobile/14-methods-anatomy.png');
+  await capture(mobile.page, 'mobile/15-methods-full.png', { fullPage: true });
   await mobile.context.close();
 } finally {
   await browser.close();

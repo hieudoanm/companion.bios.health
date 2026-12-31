@@ -14,37 +14,37 @@ The v1 feature set described in [`docs/09-full-feature-specification.md`](docs/0
 
 | Dataset and provenance                                                        | Synchronized ECG + nerve signals                                              |
 | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| ![Dataset view](packages/apps/cross/tauri/screenshots/00-dataset-desktop.png) | ![Signals view](packages/apps/cross/tauri/screenshots/01-signals-desktop.png) |
+| ![Dataset view](packages/apps/cross/tauri/screenshots/desktop/00-dataset.png) | ![Signals view](packages/apps/cross/tauri/screenshots/desktop/05-signals.png) |
 
 | Frequency × current response surface                                                      | Bayesian optimization proposal                                                                 |
 | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| ![Dose-response view](packages/apps/cross/tauri/screenshots/02-dose-response-desktop.png) | ![Optimizer proposal](packages/apps/cross/tauri/screenshots/04-optimizer-proposal-desktop.png) |
+| ![Dose-response view](packages/apps/cross/tauri/screenshots/desktop/07-dose-response.png) | ![Optimizer proposal](packages/apps/cross/tauri/screenshots/desktop/15-optimizer-proposal.png) |
 
 | GP posterior uncertainty                                                                      | Expected-improvement acquisition                                                              |
 | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| ![Uncertainty surface](packages/apps/cross/tauri/screenshots/20-dose-uncertainty-desktop.png) | ![Acquisition surface](packages/apps/cross/tauri/screenshots/21-dose-acquisition-desktop.png) |
+| ![Uncertainty surface](packages/apps/cross/tauri/screenshots/desktop/10-dose-uncertainty.png) | ![Acquisition surface](packages/apps/cross/tauri/screenshots/desktop/11-dose-acquisition.png) |
 
 | Offline optimization episode                                                                                | Persistent experiment journal                                                                 |
 | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| ![Optimization episode chart](packages/apps/cross/tauri/screenshots/22-optimizer-episode-chart-desktop.png) | ![Experiment journal](packages/apps/cross/tauri/screenshots/24-optimizer-journal-desktop.png) |
+| ![Optimization episode chart](packages/apps/cross/tauri/screenshots/desktop/16-optimizer-episode-chart.png) | ![Experiment journal](packages/apps/cross/tauri/screenshots/desktop/18-optimizer-journal.png) |
 
 | Search-strategy benchmark                                                          | Pennsieve index and import jobs                                                            |
 | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| ![Benchmark view](packages/apps/cross/tauri/screenshots/05-benchmarks-desktop.png) | ![Pennsieve jobs](packages/apps/cross/tauri/screenshots/30-dataset-index-jobs-desktop.png) |
+| ![Benchmark view](packages/apps/cross/tauri/screenshots/desktop/19-benchmarks.png) | ![Pennsieve jobs](packages/apps/cross/tauri/screenshots/desktop/03-dataset-index-jobs.png) |
 
 | 3D Gaussian-process surface                                                       | Educational anatomy and methods                                                          |
 | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| ![3D GP surface](packages/apps/cross/tauri/screenshots/33-dose-gp-3d-desktop.png) | ![Methods anatomy](packages/apps/cross/tauri/screenshots/35-methods-anatomy-desktop.png) |
+| ![3D GP surface](packages/apps/cross/tauri/screenshots/desktop/12-dose-gp-3d.png) | ![Methods anatomy](packages/apps/cross/tauri/screenshots/desktop/23-methods-anatomy.png) |
 
 | Mobile dataset view                                                                 | Mobile signal review                                                                |
 | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| ![Mobile dataset view](packages/apps/cross/tauri/screenshots/10-dataset-mobile.png) | ![Mobile signals view](packages/apps/cross/tauri/screenshots/11-signals-mobile.png) |
+| ![Mobile dataset view](packages/apps/cross/tauri/screenshots/mobile/00-dataset.png) | ![Mobile signals view](packages/apps/cross/tauri/screenshots/mobile/04-signals.png) |
 
 | Mobile dose response                                                                       | Mobile optimizer                                                                   |
 | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
-| ![Mobile dose response](packages/apps/cross/tauri/screenshots/12-dose-response-mobile.png) | ![Mobile optimizer](packages/apps/cross/tauri/screenshots/13-optimizer-mobile.png) |
+| ![Mobile dose response](packages/apps/cross/tauri/screenshots/mobile/06-dose-response.png) | ![Mobile optimizer](packages/apps/cross/tauri/screenshots/mobile/09-optimizer.png) |
 
-The full capture set includes 41 deterministic workbench images covering desktop, mobile, full-page, interactive signal, 2D/3D dose-surface, optimizer-evidence, benchmark, Pennsieve-index/job, report-export, and anatomy/methods states in [`packages/apps/cross/tauri/screenshots/`](packages/apps/cross/tauri/screenshots/).
+The full capture set includes 41 deterministic workbench images covering full-page, interactive signal, 2D/3D dose-surface, optimizer-evidence, benchmark, Pennsieve-index/job, report-export, and anatomy/methods states. Files are split by form factor in [`packages/apps/cross/tauri/screenshots/desktop/`](packages/apps/cross/tauri/screenshots/desktop/) and [`packages/apps/cross/tauri/screenshots/mobile/`](packages/apps/cross/tauri/screenshots/mobile/).
 
 ### Landing site
 
