@@ -5,11 +5,12 @@ from bioscore.dosing import ResponseMatrix
 from bioscore.ecg import analyze_ecg_response
 from bioscore.optimization import GaussianProcessSurrogate, propose_expected_improvement
 from biosdata.manifest import bios_sparc_vns_manifest
+from biosdata.pennsieve import cache_status, default_cache_root
 from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from bios_api.benchmarks import benchmark_report
+from bios_api.benchmarks import benchmark_report, multiseed_benchmark_report
 from bios_api.demo import (
     dose_response_matrix,
     downsample,
@@ -18,7 +19,7 @@ from bios_api.demo import (
     trial_source,
     trial_summaries,
 )
-from bios_api.exports import report_payload, trials_csv
+from bios_api.exports import benchmarks_csv, report_payload, trials_csv
 from bios_api.models import (
     BayesianOptimizationRequest,
     BayesianOptimizationResponse,
@@ -28,6 +29,8 @@ from bios_api.models import (
     ECGAnalysisModel,
     ECGAnalysisRequest,
     HealthResponse,
+    MultiSeedBenchmarkModel,
+    PennsieveCacheStatusModel,
     TrialDetail,
     TrialSummary,
 )
@@ -96,12 +99,31 @@ def create_app() -> FastAPI:
     def demo_benchmarks() -> BenchmarkReportModel:
         return benchmark_report()
 
+    @app.get(
+        "/api/datasets/demo/benchmarks/multiseed",
+        response_model=MultiSeedBenchmarkModel,
+    )
+    def demo_multiseed_benchmarks() -> MultiSeedBenchmarkModel:
+        return multiseed_benchmark_report()
+
+    @app.get("/api/datasets/pennsieve/cache", response_model=PennsieveCacheStatusModel)
+    def pennsieve_cache() -> PennsieveCacheStatusModel:
+        return PennsieveCacheStatusModel.model_validate(cache_status(default_cache_root()))
+
     @app.get("/api/export/trials.csv")
     def export_trials_csv() -> Response:
         return Response(
             content=trials_csv(),
             media_type="text/csv; charset=utf-8",
             headers={"content-disposition": 'attachment; filename="bios-companion-trials.csv"'},
+        )
+
+    @app.get("/api/export/benchmarks.csv")
+    def export_benchmarks_csv() -> Response:
+        return Response(
+            content=benchmarks_csv(),
+            media_type="text/csv; charset=utf-8",
+            headers={"content-disposition": 'attachment; filename="bios-companion-benchmarks.csv"'},
         )
 
     @app.get("/api/export/report.json")

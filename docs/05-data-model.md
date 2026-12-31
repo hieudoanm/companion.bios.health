@@ -42,3 +42,14 @@ A benchmark episode treats the response grid as an offline oracle. Each step
 records the selected frequency/current cell, observed response, best response
 so far, best parameters so far, and simple regret relative to the true grid
 optimum. Strategies never evaluate the same cell twice within an episode.
+Multi-seed reports aggregate episodes by success rate, mean final regret,
+mean evaluations to optimum among successful episodes, and mean regret curve.
+
+## Pennsieve cache manifest
+
+The cache manifest schema is `bioscompanion.pennsieve-cache.v1`. It records
+dataset/version identifiers, file count, total bytes, cache-relative local
+paths, sizes, SHA-256 values, and reuse status. It intentionally excludes
+presigned URLs. Raw files live under
+`<cache>/pennsieve-349/version-1/raw/`; inventory and cache metadata live under
+`<cache>/pennsieve-349/version-1/metadata/`.

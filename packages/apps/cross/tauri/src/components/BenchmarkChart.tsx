@@ -2,6 +2,8 @@ import type { BenchmarkStrategy } from '../types';
 
 interface BenchmarkChartProps {
   strategies: BenchmarkStrategy[];
+  title?: string;
+  description?: string;
 }
 
 const colors: Record<string, string> = {
@@ -14,7 +16,11 @@ function colorFor(strategy: string): string {
   return colors[strategy] ?? '#fbbf24';
 }
 
-export function BenchmarkChart({ strategies }: BenchmarkChartProps) {
+export function BenchmarkChart({
+  strategies,
+  title = 'Simple regret by oracle evaluation',
+  description = 'Lower is better; zero means the strategy has found the true grid optimum.',
+}: BenchmarkChartProps) {
   const width = 900;
   const height = 320;
   const paddingLeft = 54;
@@ -39,10 +45,8 @@ export function BenchmarkChart({ strategies }: BenchmarkChartProps) {
     <section className="scientific-panel rounded-xl p-4">
       <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div>
-          <h3 className="font-medium text-slate-100">Simple regret by oracle evaluation</h3>
-          <p className="mt-1 text-xs text-slate-400">
-            Lower is better; zero means the strategy has found the true grid optimum.
-          </p>
+          <h3 className="font-medium text-slate-100">{title}</h3>
+          <p className="mt-1 text-xs text-slate-400">{description}</p>
         </div>
         <div className="flex flex-wrap gap-3 text-xs">
           {strategies.map((strategy) => (

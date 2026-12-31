@@ -1,5 +1,6 @@
 import numpy as np
 from biosdata.hdf5 import write_trials_hdf5
+from biosdata.pennsieve import cache_layout
 from biosdata.synthetic import generate_demo_trials
 from fastapi.testclient import TestClient
 
@@ -143,3 +144,44 @@ def test_hdf5_trial_store_source(monkeypatch, tmp_path) -> None:
         monkeypatch.delenv("BIOS_HDF5_TRIAL_STORE", raising=False)
         source_trials.cache_clear()
         trial_summaries.cache_clear()
+
+
+def test_multiseed_benchmark_endpoint() -> None:
+    response = client().get("/api/datasets/demo/benchmarks/multiseed")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["schema_version"] == "bioscompanion.multiseed-benchmark.v1"
+    assert body["seeds"] == [11, 23, 37, 42, 73, 101]
+    assert len(body["strategies"]) == 3
+    gp = next(item for item in body["strategies"] if item["strategy"] == "gp-expected-improvement")
+    assert gp["success_count"] == 6
+    assert gp["mean_final_regret_bpm"] == 0.0
+    assert len(gp["mean_regret_curve_bpm"]) == 8
+    assert gp["episodes"][0]["seed"] in body["seeds"]
+
+
+def test_benchmarks_csv_export() -> None:
+    response = client().get("/api/export/benchmarks.csv")
+    assert response.status_code == 200
+    assert "bios-companion-benchmarks.csv" in response.headers["content-disposition"]
+    lines = response.text.strip().splitlines()
+    assert lines[0].startswith("strategy,seed,step")
+    # 3 strategies × 6 seeds × 8 evaluations + header
+    assert len(lines) == 145
+
+
+def test_pennsieve_cache_endpoint(monkeypatch, tmp_path) -> None:
+    monkeypatch.setenv("BIOS_PENNSIEVE_CACHE", str(tmp_path))
+    empty = client().get("/api/datasets/pennsieve/cache")
+    assert empty.status_code == 200
+    assert empty.json()["populated"] is False
+
+    _, metadata = cache_layout(tmp_path)
+    metadata.mkdir(parents=True)
+    (metadata / "cache-manifest.json").write_text(
+        '{"schema_version":"bioscompanion.pennsieve-cache.v1","file_count":20,"total_bytes":158228}'
+    )
+    populated = client().get("/api/datasets/pennsieve/cache")
+    assert populated.status_code == 200
+    assert populated.json()["populated"] is True
+    assert populated.json()["file_count"] == 20

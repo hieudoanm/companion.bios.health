@@ -8,7 +8,7 @@ cardiac response analysis, neural biomarkers, and dose-response optimization.
 - `packages/apps/cross/tauri` — React + strict TypeScript + Vite scientific workbench in a thin Tauri shell.
 - `packages/server/api` — FastAPI + Pydantic local analysis service.
 - `packages/libs/python/bioscore` — pure signal-processing and dose-response logic.
-- `packages/libs/python/biosdata` — dataset manifests and deterministic demo data.
+- `packages/libs/python/biosdata` — dataset manifests, Pennsieve inventory/cache tooling, HDF5 exchange stores, and deterministic demo data.
 - `packages/landing` — Next.js static-export landing site.
 - `assets/` — canonical branding sources and generated package assets.
 - `scripts/` — curl/local installation entry points.

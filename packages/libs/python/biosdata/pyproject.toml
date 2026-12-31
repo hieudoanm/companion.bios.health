@@ -18,6 +18,7 @@ dependencies = [
 
 [project.scripts]
 biosdata-export-demo = "biosdata.hdf5:main"
+biosdata-pennsieve = "biosdata.pennsieve:main"
 
 [dependency-groups]
 dev = [

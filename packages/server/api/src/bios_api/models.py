@@ -116,3 +116,36 @@ class BenchmarkReportModel(BaseModel):
     optimum_frequency_hz: float
     optimum_current_ma: float
     strategies: list[BenchmarkStrategyModel]
+
+
+class BenchmarkEpisodeModel(BenchmarkStrategyModel):
+    seed: int
+
+
+class MultiSeedStrategySummaryModel(BaseModel):
+    strategy: str
+    seed_count: int
+    success_count: int
+    success_rate: float
+    mean_final_regret_bpm: float
+    mean_evaluations_to_optimum: float | None
+    mean_regret_curve_bpm: list[float]
+    episodes: list[BenchmarkEpisodeModel]
+
+
+class MultiSeedBenchmarkModel(BaseModel):
+    schema_version: str
+    budget: int
+    seeds: list[int]
+    regret_tolerance_bpm: float
+    strategies: list[MultiSeedStrategySummaryModel]
+
+
+class PennsieveCacheStatusModel(BaseModel):
+    schema_version: str
+    dataset_id: int
+    version_id: int
+    populated: bool
+    cache_dir: str
+    file_count: int
+    total_bytes: int

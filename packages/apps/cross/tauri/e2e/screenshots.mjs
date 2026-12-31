@@ -48,6 +48,9 @@ async function routeApi(page) {
   const benchmarks = await fixture('benchmarks.json');
   const report = await fixture('report.json');
   const trialsCsv = await fixture('trials.csv');
+  const multiseedBenchmarks = await fixture('benchmarks-multiseed.json');
+  const pennsieveCache = await fixture('pennsieve-cache.json');
+  const benchmarksCsv = await fixture('benchmarks.csv');
 
   await page.route('http://127.0.0.1:8000/api/**', async (route) => {
     const request = route.request();
@@ -67,10 +70,24 @@ async function routeApi(page) {
       body = source;
     } else if (request.method() === 'GET' && pathname === '/api/datasets/demo/benchmarks') {
       body = benchmarks;
+    } else if (
+      request.method() === 'GET' &&
+      pathname === '/api/datasets/demo/benchmarks/multiseed'
+    ) {
+      body = multiseedBenchmarks;
+    } else if (request.method() === 'GET' && pathname === '/api/datasets/pennsieve/cache') {
+      body = pennsieveCache;
     } else if (request.method() === 'GET' && pathname === '/api/export/report.json') {
       body = report;
     } else if (request.method() === 'GET' && pathname === '/api/export/trials.csv') {
       await route.fulfill({ status: 200, contentType: 'text/csv; charset=utf-8', body: trialsCsv });
+      return;
+    } else if (request.method() === 'GET' && pathname === '/api/export/benchmarks.csv') {
+      await route.fulfill({
+        status: 200,
+        contentType: 'text/csv; charset=utf-8',
+        body: benchmarksCsv,
+      });
       return;
     }
 
@@ -140,6 +157,10 @@ try {
     deviceScaleFactor: 2,
   });
   await capture(desktop.page, '00-dataset-desktop.png');
+  await capture(desktop.page, '08-dataset-full-desktop.png', { fullPage: true });
+  await desktop.page.getByText('Pennsieve acquisition cache').scrollIntoViewIfNeeded();
+  await capture(desktop.page, '09-dataset-acquisition-desktop.png');
+  await desktop.page.evaluate(() => window.scrollTo(0, 0));
 
   await desktop.page.getByRole('button', { name: 'Signals' }).click();
   await desktop.page.getByText('R peaks', { exact: true }).waitFor();
@@ -163,6 +184,8 @@ try {
   await capture(desktop.page, '06-benchmarks-full-desktop.png', { fullPage: true });
   await desktop.page.getByText('Evaluation traces').scrollIntoViewIfNeeded();
   await capture(desktop.page, '07-benchmarks-table-desktop.png');
+  await desktop.page.getByText('Multi-seed robustness').scrollIntoViewIfNeeded();
+  await capture(desktop.page, '15-benchmarks-multiseed-desktop.png');
   await desktop.context.close();
 
   const mobile = await openApp(browser, base, {
@@ -187,6 +210,10 @@ try {
   await mobile.page.getByText('Simple regret by oracle evaluation').waitFor();
   await mobile.page.waitForTimeout(500);
   await capture(mobile.page, '14-benchmarks-mobile.png');
+  await capture(mobile.page, '16-benchmarks-full-mobile.png', { fullPage: true });
+  await mobile.page.getByRole('button', { name: 'Dataset' }).click();
+  await mobile.page.getByText('Pennsieve acquisition cache').scrollIntoViewIfNeeded();
+  await capture(mobile.page, '17-dataset-acquisition-mobile.png');
   await mobile.context.close();
 } finally {
   await browser.close();

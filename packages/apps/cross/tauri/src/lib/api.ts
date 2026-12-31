@@ -1,7 +1,9 @@
 import type {
   DatasetManifest,
   DoseResponseMatrix,
+  MultiSeedBenchmark,
   OptimizationResult,
+  PennsieveCacheStatus,
   BenchmarkReport,
   TrialDetail,
   TrialSource,
@@ -34,6 +36,8 @@ export const api = {
   doseResponse: () => getJson<DoseResponseMatrix>('/api/datasets/demo/dose-response'),
   source: () => getJson<TrialSource>('/api/datasets/demo/source'),
   benchmarks: () => getJson<BenchmarkReport>('/api/datasets/demo/benchmarks'),
+  multiseedBenchmarks: () => getJson<MultiSeedBenchmark>('/api/datasets/demo/benchmarks/multiseed'),
+  pennsieveCache: () => getJson<PennsieveCacheStatus>('/api/datasets/pennsieve/cache'),
   exportUrl: (path: string) => `${API_URL}${path}`,
   optimize: (body: {
     parameters: number[][];

@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react';
 import { api } from './lib/api';
-import type { DatasetManifest, DoseResponseMatrix, TrialSource, TrialSummary } from './types';
+import type {
+  DatasetManifest,
+  DoseResponseMatrix,
+  PennsieveCacheStatus,
+  TrialSource,
+  TrialSummary,
+} from './types';
 import { BenchmarkPage } from './pages/BenchmarkPage';
 import { DatasetPage } from './pages/DatasetPage';
 import { DoseResponsePage } from './pages/DoseResponsePage';
@@ -23,6 +29,7 @@ export default function App() {
   const [trials, setTrials] = useState<TrialSummary[]>([]);
   const [matrix, setMatrix] = useState<DoseResponseMatrix | null>(null);
   const [source, setSource] = useState<TrialSource | null>(null);
+  const [cache, setCache] = useState<PennsieveCacheStatus | null>(null);
   const [selectedTrialId, setSelectedTrialId] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -31,17 +38,19 @@ export default function App() {
     let cancelled = false;
     async function load() {
       try {
-        const [nextDatasets, nextTrials, nextMatrix, nextSource] = await Promise.all([
+        const [nextDatasets, nextTrials, nextMatrix, nextSource, nextCache] = await Promise.all([
           api.datasets(),
           api.trials(),
           api.doseResponse(),
           api.source(),
+          api.pennsieveCache(),
         ]);
         if (cancelled) return;
         setDatasets(nextDatasets);
         setTrials(nextTrials);
         setMatrix(nextMatrix);
         setSource(nextSource);
+        setCache(nextCache);
         setSelectedTrialId(nextTrials[0]?.trial_id ?? '');
         setError(null);
       } catch (cause) {
@@ -104,8 +113,8 @@ export default function App() {
         </main>
       ) : (
         <main>
-          {view === 'dataset' && source ? (
-            <DatasetPage datasets={datasets} trials={trials} source={source} />
+          {view === 'dataset' && source && cache ? (
+            <DatasetPage datasets={datasets} trials={trials} source={source} cache={cache} />
           ) : null}
           {view === 'signals' ? (
             <SignalsPage

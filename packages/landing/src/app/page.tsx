@@ -2,7 +2,7 @@ import Image from 'next/image';
 const principles = [
   {
     title: 'Local-first',
-    body: 'Dataset indexing, analysis, visualization, reports, and optimizer experiments run without accounts, telemetry, or cloud processing.',
+    body: 'Pennsieve inventory/cache tooling, dataset indexing, analysis, visualization, reports, and optimizer experiments run without accounts, telemetry, or cloud processing.',
   },
   {
     title: 'Transparent biomarkers',
@@ -14,7 +14,7 @@ const principles = [
   },
   {
     title: 'Optimization sandbox',
-    body: 'Gaussian-process surrogates, expected-improvement acquisition, and deterministic regret benchmarks provide a safe offline playground for dose-optimization ideas.',
+    body: 'Gaussian-process surrogates, expected-improvement acquisition, and deterministic multi-seed regret benchmarks provide a safe offline playground for dose-optimization ideas.',
   },
 ];
 

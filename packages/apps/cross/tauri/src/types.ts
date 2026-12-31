@@ -104,3 +104,36 @@ export interface BenchmarkReport {
   optimum_current_ma: number;
   strategies: BenchmarkStrategy[];
 }
+
+export interface BenchmarkEpisode extends BenchmarkStrategy {
+  seed: number;
+}
+
+export interface MultiSeedStrategySummary {
+  strategy: string;
+  seed_count: number;
+  success_count: number;
+  success_rate: number;
+  mean_final_regret_bpm: number;
+  mean_evaluations_to_optimum: number | null;
+  mean_regret_curve_bpm: number[];
+  episodes: BenchmarkEpisode[];
+}
+
+export interface MultiSeedBenchmark {
+  schema_version: string;
+  budget: number;
+  seeds: number[];
+  regret_tolerance_bpm: number;
+  strategies: MultiSeedStrategySummary[];
+}
+
+export interface PennsieveCacheStatus {
+  schema_version: string;
+  dataset_id: number;
+  version_id: number;
+  populated: boolean;
+  cache_dir: string;
+  file_count: number;
+  total_bytes: number;
+}

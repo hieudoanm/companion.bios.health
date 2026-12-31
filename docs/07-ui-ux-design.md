@@ -4,11 +4,11 @@ The workbench is a compact scientific instrument rather than a consumer health a
 
 ## Views
 
-1. **Dataset** — provenance, license, subject/trial counts, parameter ranges.
+1. **Dataset** — provenance, license, subject/trial counts, parameter ranges, Pennsieve acquisition-cache status, and download commands.
 2. **Signals** — trial selector, stimulation metadata, synchronized neural/ECG traces, extracted metrics.
 3. **Dose response** — frequency × current heatmap and selected-cell drill-down.
 4. **Optimizer** — observed samples, predicted surface summary, proposed next parameters, acquisition trace.
-5. **Benchmarks** — offline search-strategy comparison, simple-regret chart, evaluation traces, and CSV/JSON export links.
+5. **Benchmarks** — offline search-strategy comparison, multi-seed robustness cards, mean/simple-regret charts, evaluation traces, and CSV/JSON export links.
 
 ## Principles
 

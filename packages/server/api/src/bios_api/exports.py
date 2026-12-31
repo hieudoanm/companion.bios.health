@@ -6,7 +6,7 @@ from typing import Any
 
 from biosdata.manifest import bios_sparc_vns_manifest
 
-from bios_api.benchmarks import benchmark_report
+from bios_api.benchmarks import benchmark_report, multiseed_benchmark_report
 from bios_api.demo import dose_response_matrix, trial_summaries
 
 
@@ -58,6 +58,45 @@ def trials_csv() -> str:
     return output.getvalue()
 
 
+def benchmarks_csv() -> str:
+    """Serialize every multi-seed benchmark oracle evaluation as CSV."""
+
+    output = io.StringIO()
+    fieldnames = [
+        "strategy",
+        "seed",
+        "step",
+        "frequency_hz",
+        "current_ma",
+        "response_bpm",
+        "best_response_bpm",
+        "best_frequency_hz",
+        "best_current_ma",
+        "simple_regret_bpm",
+    ]
+    writer = csv.DictWriter(output, fieldnames=fieldnames, lineterminator="\n")
+    writer.writeheader()
+    report = multiseed_benchmark_report()
+    for strategy in report.strategies:
+        for episode in strategy.episodes:
+            for step in episode.steps:
+                writer.writerow(
+                    {
+                        "strategy": episode.strategy,
+                        "seed": episode.seed,
+                        "step": step.step,
+                        "frequency_hz": step.frequency_hz,
+                        "current_ma": step.current_ma,
+                        "response_bpm": step.response_bpm,
+                        "best_response_bpm": step.best_response_bpm,
+                        "best_frequency_hz": step.best_frequency_hz,
+                        "best_current_ma": step.best_current_ma,
+                        "simple_regret_bpm": step.simple_regret_bpm,
+                    }
+                )
+    return output.getvalue()
+
+
 def report_payload() -> dict[str, Any]:
     """Build a deterministic machine-readable analysis report payload."""
 
@@ -81,5 +120,6 @@ def report_payload() -> dict[str, Any]:
         },
         "dose_response": dose_response_matrix(),
         "benchmarks": benchmark_report().model_dump(),
+        "multiseed_benchmarks": multiseed_benchmark_report().model_dump(),
         "trials": [trial.model_dump() for trial in summaries],
     }

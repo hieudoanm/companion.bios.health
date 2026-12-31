@@ -38,6 +38,31 @@ class BenchmarkResult:
     evaluations_to_best: int
     final_regret_bpm: float
     steps: tuple[BenchmarkStep, ...]
+    seed: int | None = None
+
+
+@dataclass(frozen=True)
+class MultiSeedStrategySummary:
+    """Aggregate performance for one strategy across benchmark seeds."""
+
+    strategy: str
+    seed_count: int
+    success_count: int
+    success_rate: float
+    mean_final_regret_bpm: float
+    mean_evaluations_to_optimum: float | None
+    mean_regret_curve_bpm: tuple[float, ...]
+    episodes: tuple[BenchmarkResult, ...]
+
+
+@dataclass(frozen=True)
+class MultiSeedBenchmark:
+    """Multi-seed offline-oracle benchmark report."""
+
+    budget: int
+    seeds: tuple[int, ...]
+    regret_tolerance_bpm: float
+    strategies: tuple[MultiSeedStrategySummary, ...]
 
 
 def _is_better(value: float, best: float, *, maximize: bool) -> bool:
@@ -88,6 +113,7 @@ def _result(
     order: list[int],
     *,
     maximize: bool,
+    seed: int | None = None,
 ) -> BenchmarkResult:
     steps = _trace_order(parameters, responses, order, maximize=maximize)
     final = steps[-1]
@@ -102,6 +128,7 @@ def _result(
         evaluations_to_best=int(evaluations_to_best),
         final_regret_bpm=float(final.simple_regret_bpm),
         steps=steps,
+        seed=seed,
     )
 
 
@@ -111,8 +138,13 @@ def _gp_order(
     budget: int,
     *,
     maximize: bool,
+    initial_indices: tuple[int, int] | None = None,
 ) -> list[int]:
-    initial = [0, len(parameters) - 1]
+    initial = list(initial_indices) if initial_indices is not None else [0, len(parameters) - 1]
+    if len(initial) != 2 or initial[0] == initial[1]:
+        raise ValueError("GP initial indices must contain two distinct cells")
+    if min(initial) < 0 or max(initial) >= len(parameters):
+        raise ValueError("GP initial indices are outside the parameter grid")
     selected = initial[:]
     remaining = [index for index in range(len(parameters)) if index not in selected]
     while len(selected) < min(budget, len(parameters)) and remaining:
@@ -142,6 +174,7 @@ def run_search_benchmarks(
     budget: int = 8,
     maximize: bool = False,
     random_seed: int = 42,
+    gp_initial_indices: tuple[int, int] | None = None,
 ) -> tuple[BenchmarkResult, ...]:
     """Compare grid, random, and GP-guided search on a discrete response oracle."""
 
@@ -158,8 +191,96 @@ def run_search_benchmarks(
     orders = {
         "grid": list(range(budget)),
         "random": random_order,
-        "gp-expected-improvement": _gp_order(x, y, budget, maximize=maximize),
+        "gp-expected-improvement": _gp_order(
+            x,
+            y,
+            budget,
+            maximize=maximize,
+            initial_indices=gp_initial_indices,
+        ),
     }
     return tuple(
-        _result(strategy, x, y, order, maximize=maximize) for strategy, order in orders.items()
+        _result(strategy, x, y, order, maximize=maximize, seed=random_seed)
+        for strategy, order in orders.items()
+    )
+
+
+def _seeded_initial_indices(count: int, seed: int) -> tuple[int, int]:
+    rng = np.random.default_rng(seed)
+    values = rng.choice(count, size=2, replace=False)
+    return int(values[0]), int(values[1])
+
+
+def _strategy_summaries(
+    episodes: list[BenchmarkResult],
+    *,
+    regret_tolerance: float,
+) -> tuple[MultiSeedStrategySummary, ...]:
+    grouped: dict[str, list[BenchmarkResult]] = {}
+    for episode in episodes:
+        grouped.setdefault(episode.strategy, []).append(episode)
+    summaries: list[MultiSeedStrategySummary] = []
+    for strategy, results in grouped.items():
+        successes = [result for result in results if result.final_regret_bpm <= regret_tolerance]
+        curve_length = max(len(result.steps) for result in results)
+        mean_curve = tuple(
+            float(
+                np.mean(
+                    [
+                        result.steps[min(step_index, len(result.steps) - 1)].simple_regret_bpm
+                        for result in results
+                    ]
+                )
+            )
+            for step_index in range(curve_length)
+        )
+        evaluations = [result.evaluations_to_best for result in successes]
+        summaries.append(
+            MultiSeedStrategySummary(
+                strategy=strategy,
+                seed_count=len(results),
+                success_count=len(successes),
+                success_rate=float(len(successes) / len(results)),
+                mean_final_regret_bpm=float(
+                    np.mean([result.final_regret_bpm for result in results])
+                ),
+                mean_evaluations_to_optimum=(float(np.mean(evaluations)) if evaluations else None),
+                mean_regret_curve_bpm=mean_curve,
+                episodes=tuple(results),
+            )
+        )
+    return tuple(summaries)
+
+
+def run_multiseed_benchmarks(
+    parameters: np.ndarray,
+    responses: np.ndarray,
+    *,
+    seeds: tuple[int, ...] = (11, 23, 37, 42, 73, 101),
+    budget: int = 8,
+    maximize: bool = False,
+    regret_tolerance: float = 1e-9,
+) -> MultiSeedBenchmark:
+    """Run repeated offline-oracle episodes with seeded random and GP initialization."""
+
+    if not seeds:
+        raise ValueError("at least one benchmark seed is required")
+    x = np.asarray(parameters, dtype=np.float64)
+    episodes: list[BenchmarkResult] = []
+    for seed in seeds:
+        episodes.extend(
+            run_search_benchmarks(
+                x,
+                responses,
+                budget=budget,
+                maximize=maximize,
+                random_seed=seed,
+                gp_initial_indices=_seeded_initial_indices(x.shape[0], seed),
+            )
+        )
+    return MultiSeedBenchmark(
+        budget=min(int(budget), x.shape[0]),
+        seeds=tuple(int(seed) for seed in seeds),
+        regret_tolerance_bpm=float(regret_tolerance),
+        strategies=_strategy_summaries(episodes, regret_tolerance=regret_tolerance),
     )

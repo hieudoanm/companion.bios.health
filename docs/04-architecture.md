@@ -19,7 +19,7 @@ same dev server in the desktop shell.
 ## Python layering
 
 - `bioscore` contains pure numerical logic: signal metrics, response matrices, Gaussian-process models, optimization, and offline search benchmarks.
-- `biosdata` contains dataset manifests, deterministic demo-data generation, and the schema-versioned HDF5 trial-store boundary.
+- `biosdata` contains dataset manifests, deterministic demo-data generation, the schema-versioned HDF5 trial-store boundary, and Pennsieve Discover inventory/cache tooling.
 - `api` translates HTTP requests into `bioscore`/`biosdata` calls, serializes Pydantic response models, and renders deterministic CSV/JSON report exports.
 
 ## TypeScript layering
@@ -46,3 +46,14 @@ The local exchange store currently uses schema `bioscompanion.trials.v1`: a root
 and gzip-compressed `ecg`/`neural` datasets. The API can load this store by
 setting `BIOS_HDF5_TRIAL_STORE` to an absolute or relative HDF5 path; without
 it, the API uses the deterministic synthetic generator.
+
+## Pennsieve cache
+
+`biosdata.pennsieve` uses the public Discover browse and download-manifest APIs.
+It recursively inventories the immutable published file tree, selects small
+metadata/documentation files by default, requires explicit opt-in for the
+multi-gigabyte `files/primary` and `files/source` payloads, downloads atomically
+through `.part` files, verifies SHA-256, and writes a URL-free
+`cache-manifest.json`. Presigned download URLs remain in memory only. The shared
+default root is `~/.cache/bios-companion`, overridable with
+`BIOS_PENNSIEVE_CACHE`.

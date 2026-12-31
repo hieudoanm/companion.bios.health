@@ -11,7 +11,10 @@ The local service is exposed at `http://127.0.0.1:8000` by default.
 - `GET /api/datasets/demo/dose-response` — frequency × current response matrix.
 - `GET /api/datasets/demo/source` — active trial-source kind, detail, and count.
 - `GET /api/datasets/demo/benchmarks` — deterministic grid/random/GP search comparison with evaluation traces.
+- `GET /api/datasets/demo/benchmarks/multiseed` — seeded robustness aggregates and per-episode benchmark traces.
+- `GET /api/datasets/pennsieve/cache` — local Pennsieve acquisition-cache status.
 - `GET /api/export/trials.csv` — trial-level biomarker export as CSV.
+- `GET /api/export/benchmarks.csv` — every multi-seed benchmark oracle evaluation as CSV.
 - `GET /api/export/report.json` — deterministic machine-readable dataset, dose-response, benchmark, and trial report.
 - `POST /api/analysis/ecg` — R-peak and heart-rate analysis for posted samples.
 - `POST /api/optimization/bayesian` — fit a Gaussian-process response model and propose candidate stimulation parameters.
