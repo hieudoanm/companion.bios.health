@@ -1,0 +1,86 @@
+name: CI — Python
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: ['master', 'main']
+    paths:
+      - 'packages/libs/python/**'
+      - 'packages/server/api/**'
+      - '.github/workflows/ci-python.yaml'
+  pull_request:
+    paths:
+      - 'packages/libs/python/**'
+      - 'packages/server/api/**'
+      - '.github/workflows/ci-python.yaml'
+  workflow_dispatch:
+
+concurrency:
+  group: python-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bioscore:
+    name: bioscore scientific core
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up uv via ovm
+        uses: hieudoanm/open.version.manager@master
+        with:
+          install: uv
+
+      - name: Validate bioscore
+        working-directory: packages/libs/python/bioscore
+        run: |
+          uv sync --group dev
+          uv run ruff format --check .
+          uv run ruff check .
+          uv run pyright
+          uv run pytest
+
+  biosdata:
+    name: biosdata dataset tooling
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up uv via ovm
+        uses: hieudoanm/open.version.manager@master
+        with:
+          install: uv
+
+      - name: Validate biosdata
+        working-directory: packages/libs/python/biosdata
+        run: |
+          uv sync --group dev
+          uv run ruff format --check .
+          uv run ruff check .
+          uv run pyright
+          uv run pytest
+
+  api:
+    name: FastAPI analysis service
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up uv via ovm
+        uses: hieudoanm/open.version.manager@master
+        with:
+          install: uv
+
+      - name: Validate API
+        working-directory: packages/server/api
+        run: |
+          uv sync --group dev
+          uv run ruff format --check .
+          uv run ruff check .
+          uv run pyright
+          uv run pytest

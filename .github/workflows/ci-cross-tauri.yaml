@@ -1,0 +1,86 @@
+name: CI — Cross / Tauri workbench
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: ['master', 'main']
+    paths:
+      - 'packages/apps/cross/tauri/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'turbo.json'
+      - '.github/workflows/ci-cross-tauri.yaml'
+  pull_request:
+    paths:
+      - 'packages/apps/cross/tauri/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'turbo.json'
+      - '.github/workflows/ci-cross-tauri.yaml'
+  workflow_dispatch:
+
+concurrency:
+  group: cross-tauri-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  workbench:
+    name: Workbench lint, typecheck, test, build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Node.js via ovm
+        uses: hieudoanm/open.version.manager@master
+        with:
+          install: node
+
+      - name: Enable pnpm
+        run: corepack enable
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: ESLint
+        run: pnpm --filter @bios-companion/tauri lint
+
+      - name: TypeScript typecheck
+        run: pnpm --filter @bios-companion/tauri typecheck
+
+      - name: Unit tests
+        run: pnpm --filter @bios-companion/tauri test
+
+      - name: Production build
+        run: pnpm --filter @bios-companion/tauri build
+
+  rust:
+    name: Tauri shell quality
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Rust via ovm
+        uses: hieudoanm/open.version.manager@master
+        with:
+          install: rust
+
+      - name: Install Linux Tauri dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential curl wget file libssl-dev \
+            libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf \
+            libglib2.0-dev libwebkit2gtk-4.1-dev
+
+      - name: Format
+        working-directory: packages/apps/cross/tauri/src-tauri
+        run: cargo fmt --check
+
+      - name: Clippy
+        working-directory: packages/apps/cross/tauri/src-tauri
+        run: cargo clippy --all-targets -- -D warnings
