@@ -2,7 +2,9 @@ import type {
   DatasetManifest,
   DoseResponseMatrix,
   OptimizationResult,
+  BenchmarkReport,
   TrialDetail,
+  TrialSource,
   TrialSummary,
 } from '../types';
 
@@ -30,6 +32,9 @@ export const api = {
   trial: (trialId: string) =>
     getJson<TrialDetail>(`/api/datasets/demo/trials/${encodeURIComponent(trialId)}`),
   doseResponse: () => getJson<DoseResponseMatrix>('/api/datasets/demo/dose-response'),
+  source: () => getJson<TrialSource>('/api/datasets/demo/source'),
+  benchmarks: () => getJson<BenchmarkReport>('/api/datasets/demo/benchmarks'),
+  exportUrl: (path: string) => `${API_URL}${path}`,
   optimize: (body: {
     parameters: number[][];
     responses: number[];

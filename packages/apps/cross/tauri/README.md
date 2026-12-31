@@ -15,8 +15,10 @@ pnpm e2e:screenshots      # deterministic production screenshots
 ```
 
 The UI expects the local FastAPI service on `http://127.0.0.1:8000` unless
-`VITE_BIOS_API_URL` overrides it. Screenshot captures intercept API requests
-with committed fixtures, so they do not require the Python service.
+`VITE_BIOS_API_URL` overrides it. It includes dataset, signals, dose-response,
+optimizer, and benchmark views with CSV/JSON export links. Screenshot captures
+intercept API requests with committed fixtures, so they do not require the
+Python service.
 
 Mobile initialization commands follow the fleet-wide `cross/tauri` convention,
 but mobile packaging is not yet a supported product surface.

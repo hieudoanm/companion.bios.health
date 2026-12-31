@@ -44,6 +44,10 @@ async function routeApi(page) {
   const doseResponse = await fixture('dose-response.json');
   const trialDetail = await fixture('trial-default.json');
   const optimization = await fixture('optimization.json');
+  const source = await fixture('source.json');
+  const benchmarks = await fixture('benchmarks.json');
+  const report = await fixture('report.json');
+  const trialsCsv = await fixture('trials.csv');
 
   await page.route('http://127.0.0.1:8000/api/**', async (route) => {
     const request = route.request();
@@ -59,6 +63,15 @@ async function routeApi(page) {
       body = trialDetail;
     } else if (request.method() === 'GET' && pathname === '/api/datasets/demo/dose-response') {
       body = doseResponse;
+    } else if (request.method() === 'GET' && pathname === '/api/datasets/demo/source') {
+      body = source;
+    } else if (request.method() === 'GET' && pathname === '/api/datasets/demo/benchmarks') {
+      body = benchmarks;
+    } else if (request.method() === 'GET' && pathname === '/api/export/report.json') {
+      body = report;
+    } else if (request.method() === 'GET' && pathname === '/api/export/trials.csv') {
+      await route.fulfill({ status: 200, contentType: 'text/csv; charset=utf-8', body: trialsCsv });
+      return;
     }
 
     if (body === null) {
@@ -106,9 +119,9 @@ async function openApp(browser, base, options) {
   return { context, page };
 }
 
-async function capture(page, file) {
+async function capture(page, file, options = {}) {
   await page.waitForTimeout(250);
-  await page.screenshot({ path: join(SHOTS_DIR, file) });
+  await page.screenshot({ path: join(SHOTS_DIR, file), ...options });
   console.log(`saved screenshots/${file}`);
 }
 
@@ -142,6 +155,14 @@ try {
   await desktop.page.getByRole('button', { name: 'Propose next dose' }).click();
   await desktop.page.getByText('predicted mean:', { exact: false }).waitFor();
   await capture(desktop.page, '04-optimizer-proposal-desktop.png');
+
+  await desktop.page.getByRole('button', { name: 'Benchmarks' }).click();
+  await desktop.page.getByText('Simple regret by oracle evaluation').waitFor();
+  await desktop.page.waitForTimeout(500);
+  await capture(desktop.page, '05-benchmarks-desktop.png');
+  await capture(desktop.page, '06-benchmarks-full-desktop.png', { fullPage: true });
+  await desktop.page.getByText('Evaluation traces').scrollIntoViewIfNeeded();
+  await capture(desktop.page, '07-benchmarks-table-desktop.png');
   await desktop.context.close();
 
   const mobile = await openApp(browser, base, {
@@ -150,11 +171,22 @@ try {
     isMobile: true,
     hasTouch: true,
   });
-  await capture(mobile.page, '05-dataset-mobile.png');
+  await capture(mobile.page, '10-dataset-mobile.png');
   await mobile.page.getByRole('button', { name: 'Signals' }).click();
   await mobile.page.getByText('R peaks', { exact: true }).waitFor();
   await mobile.page.waitForTimeout(500);
-  await capture(mobile.page, '06-signals-mobile.png');
+  await capture(mobile.page, '11-signals-mobile.png');
+  await mobile.page.getByRole('button', { name: 'Dose response' }).click();
+  await mobile.page.waitForTimeout(500);
+  await capture(mobile.page, '12-dose-response-mobile.png');
+  await mobile.page.getByRole('button', { name: 'Optimizer' }).click();
+  await mobile.page.getByRole('button', { name: 'Propose next dose' }).click();
+  await mobile.page.getByText('predicted mean:', { exact: false }).waitFor();
+  await capture(mobile.page, '13-optimizer-mobile.png');
+  await mobile.page.getByRole('button', { name: 'Benchmarks' }).click();
+  await mobile.page.getByText('Simple regret by oracle evaluation').waitFor();
+  await mobile.page.waitForTimeout(500);
+  await capture(mobile.page, '14-benchmarks-mobile.png');
   await mobile.context.close();
 } finally {
   await browser.close();

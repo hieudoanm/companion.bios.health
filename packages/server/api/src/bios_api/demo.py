@@ -1,11 +1,14 @@
 """Demo dataset analysis helpers."""
 
+import os
 from functools import lru_cache
+from pathlib import Path
 
 import numpy as np
 from bioscore.dosing import ResponseMatrix, ResponseObservation, build_response_matrix
 from bioscore.ecg import analyze_ecg_response
 from bioscore.neural import analyze_evoked_response
+from biosdata.hdf5 import read_trials_hdf5
 from biosdata.synthetic import SyntheticTrial, generate_demo_trials
 
 from bios_api.models import ECGAnalysisModel, NeuralResponseModel, TrialSummary
@@ -53,12 +56,29 @@ def analyze_trial(trial: SyntheticTrial) -> TrialSummary:
 
 
 @lru_cache(maxsize=1)
+def source_trials() -> tuple[SyntheticTrial, ...]:
+    """Load trials from BIOS_HDF5_TRIAL_STORE when configured, otherwise demo trials."""
+
+    configured = os.environ.get("BIOS_HDF5_TRIAL_STORE", "").strip()
+    if configured:
+        return read_trials_hdf5(Path(configured))
+    return generate_demo_trials()
+
+
+def trial_source() -> tuple[str, str, int]:
+    configured = os.environ.get("BIOS_HDF5_TRIAL_STORE", "").strip()
+    if configured:
+        return ("hdf5", configured, len(source_trials()))
+    return ("synthetic-generator", "deterministic in-process demo trials", len(source_trials()))
+
+
+@lru_cache(maxsize=1)
 def trial_summaries() -> tuple[TrialSummary, ...]:
-    return tuple(analyze_trial(trial) for trial in generate_demo_trials())
+    return tuple(analyze_trial(trial) for trial in source_trials())
 
 
 def find_trial(trial_id: str) -> SyntheticTrial | None:
-    for trial in generate_demo_trials():
+    for trial in source_trials():
         if trial.trial_id == trial_id:
             return trial
     return None

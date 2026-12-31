@@ -46,7 +46,7 @@ export function OptimizerPage({ matrix }: OptimizerPageProps) {
   }
 
   return (
-    <div className="grid gap-5 xl:grid-cols-[1fr_24rem]">
+    <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_24rem]">
       <section className="scientific-panel rounded-xl p-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>

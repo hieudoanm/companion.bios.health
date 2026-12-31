@@ -1,18 +1,20 @@
 import { useEffect, useState } from 'react';
 import { api } from './lib/api';
-import type { DatasetManifest, DoseResponseMatrix, TrialSummary } from './types';
+import type { DatasetManifest, DoseResponseMatrix, TrialSource, TrialSummary } from './types';
+import { BenchmarkPage } from './pages/BenchmarkPage';
 import { DatasetPage } from './pages/DatasetPage';
 import { DoseResponsePage } from './pages/DoseResponsePage';
 import { OptimizerPage } from './pages/OptimizerPage';
 import { SignalsPage } from './pages/SignalsPage';
 
-type View = 'dataset' | 'signals' | 'dose' | 'optimizer';
+type View = 'dataset' | 'signals' | 'dose' | 'optimizer' | 'benchmarks';
 
 const navigation: Array<{ id: View; label: string }> = [
   { id: 'dataset', label: 'Dataset' },
   { id: 'signals', label: 'Signals' },
   { id: 'dose', label: 'Dose response' },
   { id: 'optimizer', label: 'Optimizer' },
+  { id: 'benchmarks', label: 'Benchmarks' },
 ];
 
 export default function App() {
@@ -20,6 +22,7 @@ export default function App() {
   const [datasets, setDatasets] = useState<DatasetManifest[]>([]);
   const [trials, setTrials] = useState<TrialSummary[]>([]);
   const [matrix, setMatrix] = useState<DoseResponseMatrix | null>(null);
+  const [source, setSource] = useState<TrialSource | null>(null);
   const [selectedTrialId, setSelectedTrialId] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -28,15 +31,17 @@ export default function App() {
     let cancelled = false;
     async function load() {
       try {
-        const [nextDatasets, nextTrials, nextMatrix] = await Promise.all([
+        const [nextDatasets, nextTrials, nextMatrix, nextSource] = await Promise.all([
           api.datasets(),
           api.trials(),
           api.doseResponse(),
+          api.source(),
         ]);
         if (cancelled) return;
         setDatasets(nextDatasets);
         setTrials(nextTrials);
         setMatrix(nextMatrix);
+        setSource(nextSource);
         setSelectedTrialId(nextTrials[0]?.trial_id ?? '');
         setError(null);
       } catch (cause) {
@@ -99,7 +104,9 @@ export default function App() {
         </main>
       ) : (
         <main>
-          {view === 'dataset' ? <DatasetPage datasets={datasets} trials={trials} /> : null}
+          {view === 'dataset' && source ? (
+            <DatasetPage datasets={datasets} trials={trials} source={source} />
+          ) : null}
           {view === 'signals' ? (
             <SignalsPage
               trials={trials}
@@ -109,6 +116,7 @@ export default function App() {
           ) : null}
           {view === 'dose' && matrix ? <DoseResponsePage matrix={matrix} /> : null}
           {view === 'optimizer' && matrix ? <OptimizerPage matrix={matrix} /> : null}
+          {view === 'benchmarks' ? <BenchmarkPage /> : null}
         </main>
       )}
     </div>

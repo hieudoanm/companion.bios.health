@@ -1,12 +1,14 @@
 import { MetricCard } from '../components/MetricCard';
-import type { DatasetManifest, TrialSummary } from '../types';
+import { api } from '../lib/api';
+import type { DatasetManifest, TrialSource, TrialSummary } from '../types';
 
 interface DatasetPageProps {
   datasets: DatasetManifest[];
   trials: TrialSummary[];
+  source: TrialSource;
 }
 
-export function DatasetPage({ datasets, trials }: DatasetPageProps) {
+export function DatasetPage({ datasets, trials, source }: DatasetPageProps) {
   const subjects = new Set(trials.map((trial) => trial.subject_id)).size;
   const frequencies = new Set(trials.map((trial) => trial.frequency_hz)).size;
   const currents = new Set(trials.map((trial) => trial.current_ma)).size;
@@ -81,6 +83,36 @@ export function DatasetPage({ datasets, trials }: DatasetPageProps) {
           </p>
         </section>
       ) : null}
+
+      <section className="scientific-panel rounded-xl p-6">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div>
+            <div className="font-mono text-xs tracking-wide text-teal-300 uppercase">
+              Local data source
+            </div>
+            <h2 className="mt-2 text-xl font-medium text-slate-50">
+              {source.kind === 'hdf5' ? 'HDF5 trial store' : 'Synthetic trial generator'}
+            </h2>
+            <p className="mt-2 max-w-3xl font-mono text-xs break-all text-slate-400">
+              {source.detail} · {source.trial_count} trials loaded
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <a
+              href={api.exportUrl('/api/export/trials.csv')}
+              className="rounded-full bg-teal-300 px-4 py-2 text-sm font-medium text-slate-950"
+            >
+              Download trial CSV
+            </a>
+            <a
+              href={api.exportUrl('/api/export/report.json')}
+              className="rounded-full border border-slate-600 px-4 py-2 text-sm text-slate-300 hover:border-teal-300 hover:text-teal-200"
+            >
+              Download JSON report
+            </a>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

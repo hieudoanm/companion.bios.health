@@ -1,7 +1,10 @@
 import numpy as np
+from biosdata.hdf5 import write_trials_hdf5
+from biosdata.synthetic import generate_demo_trials
 from fastapi.testclient import TestClient
 
 from bios_api.app import create_app
+from bios_api.demo import source_trials, trial_summaries
 
 
 def client() -> TestClient:
@@ -77,3 +80,66 @@ def test_bayesian_optimization_endpoint() -> None:
     )
     assert response.status_code == 200
     assert len(response.json()["candidate"]) == 2
+
+
+def test_benchmark_report_endpoint() -> None:
+    response = client().get("/api/datasets/demo/benchmarks")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["schema_version"] == "bioscompanion.benchmark.v1"
+    assert body["budget"] == 8
+    assert [strategy["strategy"] for strategy in body["strategies"]] == [
+        "grid",
+        "random",
+        "gp-expected-improvement",
+    ]
+    gp = body["strategies"][2]
+    assert len(gp["steps"]) == 8
+    assert gp["final_regret_bpm"] == 0.0
+
+
+def test_source_endpoint() -> None:
+    response = client().get("/api/datasets/demo/source")
+    assert response.status_code == 200
+    assert response.json() == {
+        "kind": "synthetic-generator",
+        "detail": "deterministic in-process demo trials",
+        "trial_count": 24,
+    }
+
+
+def test_trials_csv_export() -> None:
+    response = client().get("/api/export/trials.csv")
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/csv")
+    assert "bios-companion-trials.csv" in response.headers["content-disposition"]
+    lines = response.text.strip().splitlines()
+    assert len(lines) == 25
+    assert lines[0].startswith("subject_id,trial_id,frequency_hz")
+
+
+def test_json_report_export() -> None:
+    response = client().get("/api/export/report.json")
+    assert response.status_code == 200
+    assert "bios-companion-report.json" in response.headers["content-disposition"]
+    body = response.json()
+    assert body["schema_version"] == "bioscompanion.report.v1"
+    assert body["trial_count"] == 24
+    assert "benchmarks" in body
+    assert "not a medical device" in body["safety_boundary"]
+
+
+def test_hdf5_trial_store_source(monkeypatch, tmp_path) -> None:
+    store = write_trials_hdf5(tmp_path / "trials.h5", generate_demo_trials()[:2])
+    monkeypatch.setenv("BIOS_HDF5_TRIAL_STORE", str(store))
+    source_trials.cache_clear()
+    trial_summaries.cache_clear()
+    try:
+        response = client().get("/api/datasets/demo/source")
+        assert response.status_code == 200
+        assert response.json() == {"kind": "hdf5", "detail": str(store), "trial_count": 2}
+        assert len(client().get("/api/datasets/demo/trials").json()) == 2
+    finally:
+        monkeypatch.delenv("BIOS_HDF5_TRIAL_STORE", raising=False)
+        source_trials.cache_clear()
+        trial_summaries.cache_clear()

@@ -66,3 +66,41 @@ export interface OptimizationResult {
   predicted_std: number;
   scores: number[];
 }
+
+export interface TrialSource {
+  kind: string;
+  detail: string;
+  trial_count: number;
+}
+
+export interface BenchmarkStep {
+  step: number;
+  frequency_hz: number;
+  current_ma: number;
+  response_bpm: number;
+  best_response_bpm: number;
+  best_frequency_hz: number;
+  best_current_ma: number;
+  simple_regret_bpm: number;
+}
+
+export interface BenchmarkStrategy {
+  strategy: string;
+  evaluations: number;
+  best_response_bpm: number;
+  best_frequency_hz: number;
+  best_current_ma: number;
+  evaluations_to_best: number;
+  final_regret_bpm: number;
+  steps: BenchmarkStep[];
+}
+
+export interface BenchmarkReport {
+  schema_version: string;
+  objective: string;
+  budget: number;
+  optimum_response_bpm: number;
+  optimum_frequency_hz: number;
+  optimum_current_ma: number;
+  strategies: BenchmarkStrategy[];
+}

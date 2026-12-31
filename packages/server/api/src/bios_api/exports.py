@@ -1,0 +1,85 @@
+"""Deterministic CSV and JSON report exports."""
+
+import csv
+import io
+from typing import Any
+
+from biosdata.manifest import bios_sparc_vns_manifest
+
+from bios_api.benchmarks import benchmark_report
+from bios_api.demo import dose_response_matrix, trial_summaries
+
+
+def trials_csv() -> str:
+    """Serialize trial-level extracted biomarkers as CSV."""
+
+    output = io.StringIO()
+    fieldnames = [
+        "subject_id",
+        "trial_id",
+        "frequency_hz",
+        "current_ma",
+        "sample_rate_hz",
+        "stimulation_onset_s",
+        "pre_rate_bpm",
+        "post_rate_bpm",
+        "delta_bpm",
+        "relative_delta",
+        "minimum_rate_bpm",
+        "maximum_rate_bpm",
+        "peak_count",
+        "neural_amplitude",
+        "neural_latency_ms",
+        "neural_signal_to_baseline",
+    ]
+    writer = csv.DictWriter(output, fieldnames=fieldnames, lineterminator="\n")
+    writer.writeheader()
+    for trial in trial_summaries():
+        writer.writerow(
+            {
+                "subject_id": trial.subject_id,
+                "trial_id": trial.trial_id,
+                "frequency_hz": trial.frequency_hz,
+                "current_ma": trial.current_ma,
+                "sample_rate_hz": trial.sample_rate_hz,
+                "stimulation_onset_s": trial.stimulation_onset_s,
+                "pre_rate_bpm": trial.ecg_analysis.pre_rate_bpm,
+                "post_rate_bpm": trial.ecg_analysis.post_rate_bpm,
+                "delta_bpm": trial.ecg_analysis.delta_bpm,
+                "relative_delta": trial.ecg_analysis.relative_delta,
+                "minimum_rate_bpm": trial.ecg_analysis.minimum_rate_bpm,
+                "maximum_rate_bpm": trial.ecg_analysis.maximum_rate_bpm,
+                "peak_count": trial.ecg_analysis.peak_count,
+                "neural_amplitude": trial.neural_analysis.amplitude,
+                "neural_latency_ms": trial.neural_analysis.latency_ms,
+                "neural_signal_to_baseline": trial.neural_analysis.signal_to_baseline,
+            }
+        )
+    return output.getvalue()
+
+
+def report_payload() -> dict[str, Any]:
+    """Build a deterministic machine-readable analysis report payload."""
+
+    summaries = trial_summaries()
+    strongest = min(summaries, key=lambda trial: trial.ecg_analysis.delta_bpm)
+    return {
+        "schema_version": "bioscompanion.report.v1",
+        "generator": "bios-api",
+        "safety_boundary": (
+            "Research and education use only; not a medical device, clinical dosing system, "
+            "or stimulation-hardware controller."
+        ),
+        "dataset": bios_sparc_vns_manifest().model_dump(),
+        "trial_count": len(summaries),
+        "subject_count": len({trial.subject_id for trial in summaries}),
+        "strongest_demo_response": {
+            "trial_id": strongest.trial_id,
+            "frequency_hz": strongest.frequency_hz,
+            "current_ma": strongest.current_ma,
+            "delta_bpm": strongest.ecg_analysis.delta_bpm,
+        },
+        "dose_response": dose_response_matrix(),
+        "benchmarks": benchmark_report().model_dump(),
+        "trials": [trial.model_dump() for trial in summaries],
+    }

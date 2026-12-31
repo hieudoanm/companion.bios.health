@@ -14,7 +14,7 @@ const principles = [
   },
   {
     title: 'Optimization sandbox',
-    body: 'Gaussian-process surrogates and expected-improvement acquisition provide a safe offline playground for dose-optimization ideas.',
+    body: 'Gaussian-process surrogates, expected-improvement acquisition, and deterministic regret benchmarks provide a safe offline playground for dose-optimization ideas.',
   },
 ];
 
@@ -81,6 +81,7 @@ export default function Home() {
               'ECG response',
               'response surface',
               'dose proposal',
+              'benchmarked evidence',
             ].map((item, index) => (
               <div key={item} className="flex items-center gap-3">
                 <div className="flex h-9 w-9 items-center justify-center rounded-full border border-teal-300/40 font-mono text-teal-200">
@@ -111,7 +112,8 @@ export default function Home() {
           <p className="mt-4 leading-7 text-slate-300">
             The project follows the architecture suggested by modern neuromodulation products: a
             TypeScript scientific interface, an async Python analysis layer, explicit data
-            contracts, reproducible local storage, and testable optimization primitives.
+            contracts, reproducible local storage, versioned HDF5 exchange artifacts, CSV/JSON
+            reports, and testable optimization primitives.
           </p>
         </div>
         <div className="panel rounded-2xl p-5">

@@ -18,9 +18,13 @@ BIOS Companion is independent community software. It is not affiliated with or e
 | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | ![Dose-response view](packages/apps/cross/tauri/screenshots/02-dose-response-desktop.png) | ![Optimizer proposal](packages/apps/cross/tauri/screenshots/04-optimizer-proposal-desktop.png) |
 
+| Search-strategy benchmark                                                          | Mobile benchmark review                                                                  |
+| ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| ![Benchmark view](packages/apps/cross/tauri/screenshots/05-benchmarks-desktop.png) | ![Mobile benchmark view](packages/apps/cross/tauri/screenshots/14-benchmarks-mobile.png) |
+
 | Mobile dataset view                                                                 | Mobile signal review                                                                |
 | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| ![Mobile dataset view](packages/apps/cross/tauri/screenshots/05-dataset-mobile.png) | ![Mobile signals view](packages/apps/cross/tauri/screenshots/06-signals-mobile.png) |
+| ![Mobile dataset view](packages/apps/cross/tauri/screenshots/10-dataset-mobile.png) | ![Mobile signals view](packages/apps/cross/tauri/screenshots/11-signals-mobile.png) |
 
 Additional deterministic captures live in [`packages/apps/cross/tauri/screenshots/`](packages/apps/cross/tauri/screenshots/).
 
@@ -32,9 +36,9 @@ Mobile and full-page landing captures live in [`packages/landing/screenshots/`](
 
 ## Product surfaces
 
-- **Cross-platform workbench** — one React + TypeScript + Vite scientific UI in a thin Tauri shell for trial inspection, synchronized signal review, dose-response surfaces, and optimizer experiments.
-- **Local analysis service** — FastAPI + Pydantic service exposing dataset, signal-analysis, and optimization endpoints.
-- **Python scientific core** — inspectable NumPy/SciPy signal-processing and dose-response libraries.
+- **Cross-platform workbench** — one React + TypeScript + Vite scientific UI in a thin Tauri shell for trial inspection, synchronized signal review, dose-response surfaces, optimizer experiments, and search-strategy benchmarks.
+- **Local analysis service** — FastAPI + Pydantic service exposing dataset, signal-analysis, optimization, benchmark, CSV export, and JSON report endpoints.
+- **Python scientific core** — inspectable NumPy/SciPy signal-processing, dose-response, Gaussian-process optimization, benchmark, and HDF5 exchange libraries.
 - **Landing site** — static Next.js site explaining scope, data provenance, methods, and guardrails.
 
 ## Repository layout
@@ -48,8 +52,8 @@ packages/
     api/           # FastAPI local service
   libs/
     python/
-      bioscore/    # pure signal-processing and dose-response logic
-      biosdata/    # dataset manifests and synthetic/demo data
+      bioscore/    # signal processing, dose response, optimization, benchmarks
+      biosdata/    # manifests, HDF5 exchange stores, synthetic/demo data
   landing/         # Next.js static-export landing site
 assets/            # canonical branding sources and generated rasters/icons
 docs/              # numbered product and engineering specification
@@ -72,6 +76,19 @@ pnpm dev
 ```
 
 The workbench expects the API at `http://127.0.0.1:8000` by default and can be configured with `VITE_BIOS_API_URL`.
+
+### HDF5 trial-store smoke test
+
+```bash
+cd packages/libs/python/biosdata
+uv sync --group dev
+uv run biosdata-export-demo /tmp/bios-demo-trials.h5 --force
+
+cd ../../../server/api
+BIOS_HDF5_TRIAL_STORE=/tmp/bios-demo-trials.h5 uv run bios-api
+```
+
+The exported HDF5 file is a regenerable development artifact and should not be committed.
 
 ### Desktop shell
 

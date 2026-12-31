@@ -18,9 +18,9 @@ same dev server in the desktop shell.
 
 ## Python layering
 
-- `bioscore` contains pure numerical logic: signal metrics, response matrices, Gaussian-process models, and optimization.
-- `biosdata` contains dataset manifests and deterministic demo-data generation.
-- `api` translates HTTP requests into `bioscore`/`biosdata` calls and serializes Pydantic response models.
+- `bioscore` contains pure numerical logic: signal metrics, response matrices, Gaussian-process models, optimization, and offline search benchmarks.
+- `biosdata` contains dataset manifests, deterministic demo-data generation, and the schema-versioned HDF5 trial-store boundary.
+- `api` translates HTTP requests into `bioscore`/`biosdata` calls, serializes Pydantic response models, and renders deterministic CSV/JSON report exports.
 
 ## TypeScript layering
 
@@ -40,3 +40,9 @@ depend on a running Python service.
 ## Data policy
 
 Source HDF5 files remain immutable. Derived representations must carry enough metadata to regenerate or invalidate them when source manifests change.
+
+The local exchange store currently uses schema `bioscompanion.trials.v1`: a root
+`trials` group contains numerically ordered trial groups with metadata attrs
+and gzip-compressed `ecg`/`neural` datasets. The API can load this store by
+setting `BIOS_HDF5_TRIAL_STORE` to an absolute or relative HDF5 path; without
+it, the API uses the deterministic synthetic generator.

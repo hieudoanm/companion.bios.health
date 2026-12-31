@@ -78,3 +78,41 @@ class BayesianOptimizationResponse(BaseModel):
     predicted_mean: float
     predicted_std: float
     scores: list[float]
+
+
+class DataSourceModel(BaseModel):
+    kind: str
+    detail: str
+    trial_count: int
+
+
+class BenchmarkStepModel(BaseModel):
+    step: int
+    frequency_hz: float
+    current_ma: float
+    response_bpm: float
+    best_response_bpm: float
+    best_frequency_hz: float
+    best_current_ma: float
+    simple_regret_bpm: float
+
+
+class BenchmarkStrategyModel(BaseModel):
+    strategy: str
+    evaluations: int
+    best_response_bpm: float
+    best_frequency_hz: float
+    best_current_ma: float
+    evaluations_to_best: int
+    final_regret_bpm: float
+    steps: list[BenchmarkStepModel]
+
+
+class BenchmarkReportModel(BaseModel):
+    schema_version: str
+    objective: str
+    budget: int
+    optimum_response_bpm: float
+    optimum_frequency_hz: float
+    optimum_current_ma: float
+    strategies: list[BenchmarkStrategyModel]

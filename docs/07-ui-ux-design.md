@@ -8,6 +8,7 @@ The workbench is a compact scientific instrument rather than a consumer health a
 2. **Signals** — trial selector, stimulation metadata, synchronized neural/ECG traces, extracted metrics.
 3. **Dose response** — frequency × current heatmap and selected-cell drill-down.
 4. **Optimizer** — observed samples, predicted surface summary, proposed next parameters, acquisition trace.
+5. **Benchmarks** — offline search-strategy comparison, simple-regret chart, evaluation traces, and CSV/JSON export links.
 
 ## Principles
 

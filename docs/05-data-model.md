@@ -28,3 +28,17 @@ Initial derived biomarkers:
 ## Response surface
 
 A response surface is a grid indexed by stimulation frequency and current. Each cell aggregates one or more trials and stores cardiac response, neural response, trial count, and uncertainty where available.
+
+## HDF5 trial store
+
+The local exchange schema is `bioscompanion.trials.v1`. Each trial group stores
+subject/trial identifiers, frequency, current, sample rate, stimulation onset,
+and compressed `ecg` and `neural` arrays. Stores are validated on load and are
+intended to be regenerable derived artifacts, not mutable databases.
+
+## Benchmark episode
+
+A benchmark episode treats the response grid as an offline oracle. Each step
+records the selected frequency/current cell, observed response, best response
+so far, best parameters so far, and simple regret relative to the true grid
+optimum. Strategies never evaluate the same cell twice within an episode.

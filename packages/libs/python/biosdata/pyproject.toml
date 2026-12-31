@@ -16,6 +16,9 @@ dependencies = [
   "h5py>=3.11",
 ]
 
+[project.scripts]
+biosdata-export-demo = "biosdata.hdf5:main"
+
 [dependency-groups]
 dev = [
   "pytest>=8.0",

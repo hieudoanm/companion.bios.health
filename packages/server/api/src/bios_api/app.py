@@ -5,19 +5,25 @@ from bioscore.dosing import ResponseMatrix
 from bioscore.ecg import analyze_ecg_response
 from bioscore.optimization import GaussianProcessSurrogate, propose_expected_improvement
 from biosdata.manifest import bios_sparc_vns_manifest
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
+from bios_api.benchmarks import benchmark_report
 from bios_api.demo import (
     dose_response_matrix,
     downsample,
     find_summary,
     find_trial,
+    trial_source,
     trial_summaries,
 )
+from bios_api.exports import report_payload, trials_csv
 from bios_api.models import (
     BayesianOptimizationRequest,
     BayesianOptimizationResponse,
+    BenchmarkReportModel,
+    DataSourceModel,
     DoseResponseMatrix,
     ECGAnalysisModel,
     ECGAnalysisRequest,
@@ -80,6 +86,30 @@ def create_app() -> FastAPI:
     @app.get("/api/datasets/demo/dose-response", response_model=DoseResponseMatrix)
     def demo_dose_response() -> ResponseMatrix:
         return dose_response_matrix()
+
+    @app.get("/api/datasets/demo/source", response_model=DataSourceModel)
+    def demo_source() -> DataSourceModel:
+        kind, detail, count = trial_source()
+        return DataSourceModel(kind=kind, detail=detail, trial_count=count)
+
+    @app.get("/api/datasets/demo/benchmarks", response_model=BenchmarkReportModel)
+    def demo_benchmarks() -> BenchmarkReportModel:
+        return benchmark_report()
+
+    @app.get("/api/export/trials.csv")
+    def export_trials_csv() -> Response:
+        return Response(
+            content=trials_csv(),
+            media_type="text/csv; charset=utf-8",
+            headers={"content-disposition": 'attachment; filename="bios-companion-trials.csv"'},
+        )
+
+    @app.get("/api/export/report.json")
+    def export_report_json() -> JSONResponse:
+        return JSONResponse(
+            content=report_payload(),
+            headers={"content-disposition": 'attachment; filename="bios-companion-report.json"'},
+        )
 
     @app.post("/api/analysis/ecg", response_model=ECGAnalysisModel)
     def ecg_analysis(request: ECGAnalysisRequest) -> ECGAnalysisModel:
