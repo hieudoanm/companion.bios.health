@@ -20,10 +20,6 @@
 - Canonical branding pipeline, generated application icons, deterministic production screenshots, and local/curl installation scripts.
 - Static landing page.
 
-## Planned
+## v1 completion scope
 
-- Full multi-subject Pennsieve index with external metadata normalization and incremental derived-cache invalidation.
-- Interactive uPlot time-series viewer with zoom, brushing, and synchronized trial navigation.
-- Plotly three-dimensional response surfaces and richer uncertainty visualization.
-- Long-running import/analysis job runner for multi-gigabyte source files.
-- SVG/PDF report export through open.plotters.
+The authoritative full feature inventory and acceptance criteria live in [09-full-feature-specification](09-full-feature-specification.md); the implementation sequence lives in [10-roadmap](10-roadmap.md). Remaining v1 features include multi-subject Pennsieve indexing, metadata normalization, long-running import jobs, interactive uPlot inspection, Plotly 3D surfaces, SVG/PDF reporting, and an educational vagus–heart anatomy layer.
