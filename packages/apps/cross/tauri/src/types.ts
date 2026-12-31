@@ -59,6 +59,7 @@ export interface TrialDetail extends TrialSummary {
   ecg: number[];
   neural: number[];
   downsampled: boolean;
+  r_peak_times_s: number[];
 }
 
 export interface DoseResponseMatrix {
@@ -200,4 +201,56 @@ export interface ExperimentSummary {
   best_frequency_hz: number;
   best_current_ma: number;
   final_regret_bpm: number;
+}
+
+export interface PennsieveIndexSubject {
+  subject_id: string;
+  source_path: string;
+  file_size_bytes: number;
+  sha256: string | null;
+  stimulation_count: number;
+  frequency_range_hz: { min: number; max: number } | null;
+  current_range_ma: { min: number; max: number } | null;
+}
+
+export interface PennsieveIndex {
+  schema_version: string;
+  dataset_id: number;
+  version_id: number;
+  generated_at: string;
+  cache_root: string;
+  subject_count: number;
+  stimulation_count: number;
+  subjects: PennsieveIndexSubject[];
+  metadata_tables: Array<Record<string, unknown>>;
+  warnings: string[];
+  index_path?: string;
+}
+
+export interface PennsieveHdf5File {
+  path: string;
+  relative_path: string;
+  file_size_bytes: number;
+}
+
+export interface AnalysisJob {
+  schema_version: string;
+  job_id: string;
+  kind: string;
+  status: 'queued' | 'running' | 'completed' | 'failed' | 'canceled' | string;
+  created_at: string;
+  started_at: string | null;
+  finished_at: string | null;
+  input_path: string;
+  output_path: string;
+  target_rate_hz: number;
+  neural_channel: string;
+  ecg_column: string;
+  max_trials: number | null;
+  force: boolean;
+  progress_total: number;
+  progress_completed: number;
+  message: string;
+  error: string | null;
+  result: Record<string, unknown> | null;
 }

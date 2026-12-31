@@ -125,7 +125,7 @@ def response_oracle() -> tuple[np.ndarray, np.ndarray]:
     for row, frequency in enumerate(matrix["frequencies_hz"]):
         for column, current in enumerate(matrix["currents_ma"]):
             value = matrix["cardiac_response_bpm"][row][column]
-            if np.isfinite(value):
+            if isinstance(value, (int, float)) and np.isfinite(value):
                 parameters.append([frequency, current])
                 responses.append(float(value))
     return np.asarray(parameters, dtype=np.float64), np.asarray(responses, dtype=np.float64)

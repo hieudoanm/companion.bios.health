@@ -10,10 +10,11 @@ import type {
 import { BenchmarkPage } from './pages/BenchmarkPage';
 import { DatasetPage } from './pages/DatasetPage';
 import { DoseResponsePage } from './pages/DoseResponsePage';
+import { MethodsPage } from './pages/MethodsPage';
 import { OptimizerPage } from './pages/OptimizerPage';
 import { SignalsPage } from './pages/SignalsPage';
 
-type View = 'dataset' | 'signals' | 'dose' | 'optimizer' | 'benchmarks';
+type View = 'dataset' | 'signals' | 'dose' | 'optimizer' | 'benchmarks' | 'methods';
 
 const navigation: Array<{ id: View; label: string }> = [
   { id: 'dataset', label: 'Dataset' },
@@ -21,6 +22,7 @@ const navigation: Array<{ id: View; label: string }> = [
   { id: 'dose', label: 'Dose response' },
   { id: 'optimizer', label: 'Optimizer' },
   { id: 'benchmarks', label: 'Benchmarks' },
+  { id: 'methods', label: 'Methods' },
 ];
 
 export default function App() {
@@ -121,11 +123,15 @@ export default function App() {
               trials={trials}
               selectedTrialId={selectedTrialId}
               onSelectTrial={setSelectedTrialId}
+              onOpenMethods={() => setView('methods')}
             />
           ) : null}
-          {view === 'dose' && matrix ? <DoseResponsePage matrix={matrix} /> : null}
+          {view === 'dose' && matrix ? (
+            <DoseResponsePage matrix={matrix} onOpenMethods={() => setView('methods')} />
+          ) : null}
           {view === 'optimizer' && matrix ? <OptimizerPage matrix={matrix} /> : null}
           {view === 'benchmarks' ? <BenchmarkPage /> : null}
+          {view === 'methods' ? <MethodsPage /> : null}
         </main>
       )}
     </div>

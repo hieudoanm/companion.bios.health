@@ -1,6 +1,6 @@
 # 09 — Full feature specification
 
-This document is the complete v1 feature inventory for BIOS Companion. It combines implemented behavior with the remaining product features that must be finished before v1 is considered complete.
+This document is the complete v1 feature inventory for BIOS Companion. All v1 feature groups are implemented; the post-v1 exclusions below remain outside the completion promise.
 
 ## Feature groups
 
@@ -100,7 +100,7 @@ Features:
 
 - SQLite-backed local job table.
 - Job kinds initially focused on `pennsieve-import`.
-- States: queued, running, completed, failed.
+- States: queued, running, completed, failed, canceled.
 - Created/started/finished timestamps.
 - Input/output paths, target rate, channel selection, progress counters, error messages, and machine-readable result payload.
 - Background worker thread inside the local API process.
@@ -194,13 +194,13 @@ Features:
 - Benchmark-step CSV export.
 - Optimization-step CSV export.
 - Schema-versioned SVG report generated from chart specifications compatible with the OpenPlotters rendering model.
-- Optional OpenPlotters Python renderer integration when `open-plotters` is installed locally; deterministic built-in SVG fallback otherwise.
-- PDF report export generated locally from print-ready HTML/SVG.
-- Report includes provenance, safety boundary, dataset summary, trial metrics, dose-response figure, benchmark summary, and optimizer summary.
+- Optional OpenPlotters Python renderer integration when `open-plotters` is installed locally; deterministic built-in SVG fallback otherwise, with `BIOS_REPORT_RENDERER=builtin` available as an explicit renderer pin.
+- PDF report export generated locally with ReportLab vector drawing primitives; no browser, print service, or cloud renderer is required.
+- Report includes provenance, safety boundary, dataset summary, trial metrics, dose-response figure, benchmark summary, and deterministic offline GP optimizer summary.
 
 Acceptance criteria:
 
-- SVG is self-contained and deterministic for the same input.
+- SVG is self-contained and deterministic for the same input and renderer configuration.
 - PDF generation does not require a cloud service.
 - Report artifacts state that screenshots/fixtures are not experimental evidence when generated from demo data.
 - Export endpoints return correct content types and filenames.

@@ -15,12 +15,14 @@ dependencies = [
   "pydantic>=2.0",
   "h5py>=3.11",
   "scipy>=1.11",
+  "openpyxl>=3.1,<4",
 ]
 
 [project.scripts]
 biosdata-export-demo = "biosdata.hdf5:main"
 biosdata-pennsieve = "biosdata.pennsieve:main"
 biosdata-import-pennsieve = "biosdata.pennsieve_hdf5:main"
+biosdata-pennsieve-index = "biosdata.pennsieve_index:main"
 
 [dependency-groups]
 dev = [

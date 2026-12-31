@@ -1,10 +1,10 @@
 # 10 — v1 roadmap
 
-This roadmap defines the remaining work required to complete BIOS Companion v1 as specified in [09-full-feature-specification](09-full-feature-specification.md). The roadmap is ordered by dependency, not by importance.
+This roadmap defines the work required to complete BIOS Companion v1 as specified in [09-full-feature-specification](09-full-feature-specification.md). The roadmap is ordered by dependency, not by importance. All v1 phases are complete; post-v1 exclusions remain out of scope.
 
 ## Phase 0 — Documentation baseline
 
-Status: required before implementation.
+Status: complete.
 
 Deliverables:
 
@@ -20,6 +20,8 @@ Completion criteria:
 
 ## Phase 1 — Pennsieve index and metadata normalization
 
+Status: complete.
+
 Deliverables:
 
 - `biosdata.pennsieve_index`
@@ -33,10 +35,12 @@ Deliverables:
 Completion criteria:
 
 - unit tests with synthetic HDF5/XLSX/CSV fixtures pass
-- real cached metadata can be indexed locally
+- real cached metadata can be indexed locally (validated with the cached public subject-2 file)
 - index generation does not require large payload conversion
 
 ## Phase 2 — Long-running job runner
+
+Status: complete.
 
 Deliverables:
 
@@ -55,6 +59,8 @@ Completion criteria:
 
 ## Phase 3 — Interactive signal inspection
 
+Status: complete.
+
 Deliverables:
 
 - uPlot dependency and typed wrapper
@@ -70,6 +76,8 @@ Completion criteria:
 - no regression in API-unavailable behavior
 
 ## Phase 4 — Three-dimensional response surfaces
+
+Status: complete.
 
 Deliverables:
 
@@ -87,6 +95,8 @@ Completion criteria:
 
 ## Phase 5 — Reports and OpenPlotters-compatible artifacts
 
+Status: complete.
+
 Deliverables:
 
 - report chart-spec builder
@@ -99,10 +109,12 @@ Deliverables:
 Completion criteria:
 
 - same input produces byte-identical SVG
-- PDF export exists and fails explicitly when local print dependencies are unavailable
+- PDF export exists using the pinned local ReportLab dependency without a browser or cloud print service
 - report includes provenance and safety boundary
 
 ## Phase 6 — Educational anatomy layer
+
+Status: complete.
 
 Deliverables:
 
@@ -117,6 +129,8 @@ Completion criteria:
 - no unsupported anatomical or clinical claims
 
 ## Phase 7 — Integration hardening and demo completion
+
+Status: complete.
 
 Deliverables:
 
@@ -133,6 +147,15 @@ Completion criteria:
 - all Python, TypeScript, Rust, screenshot, and packaging checks pass
 - repository working tree is clean
 - final commit is pushed with the user's author identity and no AI attribution
+
+Completion evidence:
+
+- fixture generation was run twice and produced byte-identical fixture hashes
+- `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build` pass
+- `make python-test` passes: 12 bioscore tests, 23 biosdata tests, and 27 API tests
+- `pnpm screenshots` regenerated 41 deterministic workbench captures and 3 landing captures
+- `cargo fmt --check` and `cargo clippy --all-targets -- -D warnings` pass
+- `pnpm exec tauri build --bundles app` produced `BIOS Companion.app`
 
 ## Implementation notes
 

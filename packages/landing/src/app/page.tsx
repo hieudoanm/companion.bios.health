@@ -10,11 +10,11 @@ const principles = [
   },
   {
     title: 'Dose-response structure',
-    body: 'Frequency × current surfaces make stimulation-parameter response structure visible and comparable.',
+    body: 'Frequency × current heatmaps and Gaussian-process surfaces make stimulation-parameter response structure visible and comparable.',
   },
   {
     title: 'Optimization sandbox',
-    body: 'Gaussian-process surrogates, expected-improvement acquisition, persistent experiment journals, and deterministic multi-seed regret benchmarks provide a safe offline playground for dose-optimization ideas.',
+    body: 'Gaussian-process surrogates, 2D/3D uncertainty visualization, persistent experiment journals, and deterministic multi-seed regret benchmarks provide a safe offline playground for dose-optimization ideas.',
   },
 ];
 
@@ -113,8 +113,9 @@ export default function Home() {
             The project follows the architecture suggested by modern neuromodulation products: a
             TypeScript scientific interface, an async Python analysis layer, explicit data
             contracts, reproducible local storage, versioned HDF5 exchange artifacts, real
-            source-data normalization, persistent experiment evidence, CSV/JSON reports, and
-            testable optimization primitives.
+            source-data indexing/normalization, background jobs, persistent experiment evidence,
+            CSV/JSON/SVG/PDF reports, anatomy/methods guidance, and testable optimization
+            primitives.
           </p>
         </div>
         <div className="panel rounded-2xl p-5">

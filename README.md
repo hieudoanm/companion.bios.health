@@ -6,6 +6,8 @@ The initial product focus is the public CC-BY-4.0 BIOS/SPARC/Pennsieve dataset [
 
 BIOS Companion is independent community software. It is not affiliated with or endorsed by BIOS Health, does not control stimulation hardware, and does not provide medical, diagnostic, therapeutic, or clinical dosing recommendations.
 
+The v1 feature set described in [`docs/09-full-feature-specification.md`](docs/09-full-feature-specification.md) is implemented and validated; completion evidence is recorded in [`docs/10-roadmap.md`](docs/10-roadmap.md).
+
 ## Screenshots
 
 ### Scientific workbench
@@ -26,9 +28,13 @@ BIOS Companion is independent community software. It is not affiliated with or e
 | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | ![Optimization episode chart](packages/apps/cross/tauri/screenshots/22-optimizer-episode-chart-desktop.png) | ![Experiment journal](packages/apps/cross/tauri/screenshots/24-optimizer-journal-desktop.png) |
 
-| Search-strategy benchmark                                                          | Pennsieve acquisition cache                                                                       |
-| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| ![Benchmark view](packages/apps/cross/tauri/screenshots/05-benchmarks-desktop.png) | ![Pennsieve cache view](packages/apps/cross/tauri/screenshots/09-dataset-acquisition-desktop.png) |
+| Search-strategy benchmark                                                          | Pennsieve index and import jobs                                                            |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| ![Benchmark view](packages/apps/cross/tauri/screenshots/05-benchmarks-desktop.png) | ![Pennsieve jobs](packages/apps/cross/tauri/screenshots/30-dataset-index-jobs-desktop.png) |
+
+| 3D Gaussian-process surface                                                       | Educational anatomy and methods                                                          |
+| --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| ![3D GP surface](packages/apps/cross/tauri/screenshots/33-dose-gp-3d-desktop.png) | ![Methods anatomy](packages/apps/cross/tauri/screenshots/35-methods-anatomy-desktop.png) |
 
 | Mobile dataset view                                                                 | Mobile signal review                                                                |
 | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
@@ -38,7 +44,7 @@ BIOS Companion is independent community software. It is not affiliated with or e
 | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
 | ![Mobile dose response](packages/apps/cross/tauri/screenshots/12-dose-response-mobile.png) | ![Mobile optimizer](packages/apps/cross/tauri/screenshots/13-optimizer-mobile.png) |
 
-The full capture set includes 30 deterministic workbench images covering desktop, mobile, full-page, dose-surface, optimizer-evidence, benchmark, and acquisition states in [`packages/apps/cross/tauri/screenshots/`](packages/apps/cross/tauri/screenshots/).
+The full capture set includes 41 deterministic workbench images covering desktop, mobile, full-page, interactive signal, 2D/3D dose-surface, optimizer-evidence, benchmark, Pennsieve-index/job, report-export, and anatomy/methods states in [`packages/apps/cross/tauri/screenshots/`](packages/apps/cross/tauri/screenshots/).
 
 ### Landing site
 
@@ -48,9 +54,9 @@ Mobile and full-page landing captures live in [`packages/landing/screenshots/`](
 
 ## Product surfaces
 
-- **Cross-platform workbench** — one React + TypeScript + Vite scientific UI in a thin Tauri shell for trial inspection, synchronized signal review, observed/GP dose-response surfaces, persistent optimizer experiments, and search-strategy benchmarks.
-- **Local analysis service** — FastAPI + Pydantic service exposing dataset, signal-analysis, response-surface, experiment-journal, optimization, benchmark, CSV export, and JSON report endpoints.
-- **Python scientific core** — inspectable NumPy/SciPy signal-processing, dose-response, Gaussian-process optimization, multi-seed benchmark, HDF5 exchange, Pennsieve acquisition, and source-HDF5 normalization libraries.
+- **Cross-platform workbench** — one React + TypeScript + Vite scientific UI in a thin Tauri shell for trial inspection, synchronized interactive uPlot signal review, observed/GP heatmaps, lazy-loaded Plotly 3D surrogate surfaces, persistent optimizer experiments, search-strategy benchmarks, background import jobs, and educational anatomy/methods guidance.
+- **Local analysis service** — FastAPI + Pydantic service exposing dataset, signal-analysis, response-surface, experiment-journal, optimization, benchmark, Pennsieve-index, background-job, CSV export, JSON/SVG visual report, and PDF report endpoints.
+- **Python scientific core** — inspectable NumPy/SciPy signal-processing, dose-response, Gaussian-process optimization, multi-seed benchmark, HDF5 exchange, Pennsieve acquisition, shallow metadata indexing, and source-HDF5 normalization libraries.
 - **Landing site** — static Next.js site explaining scope, data provenance, methods, and guardrails.
 
 ## Repository layout
@@ -125,6 +131,14 @@ uv run biosdata-import-pennsieve \
 ```
 
 The importer extracts named ECG/neural matrix columns, detects stimulation onset from `stim_timing`, resamples both channels to a shared 5 kHz default representation, and preserves protocol/provenance metadata. Use `--max-trials 2 --dry-run` for a fast structural smoke test before converting a large file.
+
+For a shallow multi-subject structural index that does not load large arrays:
+
+```bash
+uv run biosdata-pennsieve-index
+```
+
+The workbench Dataset view can rebuild this index, list cached source HDF5 files, and start/monitor background normalization jobs through the local API. Job state persists in `~/.cache/bios-companion/jobs.sqlite3` unless `BIOS_JOB_DB` is set.
 
 ### Desktop shell
 

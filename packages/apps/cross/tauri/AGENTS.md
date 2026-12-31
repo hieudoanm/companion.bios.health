@@ -7,7 +7,7 @@ shell. This is the only application package; browser and desktop builds share
 ## Structure
 
 - `src/App.tsx` — top-level navigation and page composition.
-- `src/pages/` — dataset, signals, dose-response, and optimizer screens.
+- `src/pages/` — dataset, signals, dose-response, optimizer, benchmark, and methods screens.
 - `src/components/` — reusable visual components; keep rendering declarative.
 - `src/lib/` — API access and formatting helpers.
 - `src-tauri/` — thin Tauri host; generated `gen/` and `target/` are ignored.
@@ -33,8 +33,9 @@ pnpm tauri:dev            # Tauri desktop shell
   `biosdata` libraries, not in Rust or QML-like host code.
 - UI state should remain transparent and local. Do not add accounts,
   analytics, telemetry, or cloud dependencies.
-- Dense traces use inline SVG/canvas-style lightweight rendering rather than
-  heavyweight chart dependencies until profiling proves otherwise.
+- Dense interactive traces use uPlot. Plotly is reserved for lazily loaded 3D
+  surrogate surfaces; observed evidence remains distinguishable and lightweight
+  SVG is preferred for static charts/reports.
 - API reads must tolerate an unavailable local service and keep the interface
   understandable rather than crashing.
 - Screenshot captures must remain deterministic by routing API requests to

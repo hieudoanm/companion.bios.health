@@ -81,23 +81,23 @@ Schema: `bioscompanion.visual-report.v1`
 
 Required content:
 
-- report title and generation timestamp
+- report title and source-report fingerprint
 - dataset citation/license/provenance
-- safety boundary
+- safety boundary and evidence/validation boundary
 - active trial-source description
 - trial counts and parameter ranges
 - strongest observed response
 - dose-response chart specification and rendered figure
 - benchmark robustness summary
-- optional optimizer episode summary
+- deterministic offline GP optimizer summary
 
 ## OpenPlotters integration policy
 
 OpenPlotters is the preferred deterministic SVG rendering model. Because the Python package is not yet a portable PyPI dependency of this repository, the report pipeline must:
 
 1. build OpenPlotters-compatible JSON chart specifications;
-2. use `plotters.render` when the local Python environment provides it;
+2. use `plotters.render` when the local Python environment provides it and `BIOS_REPORT_RENDERER` is not forcing the built-in path;
 3. otherwise use the built-in deterministic SVG renderer;
 4. record which renderer produced each artifact.
 
-This keeps the core product installable while preserving a direct integration path for OpenPlotters development builds.
+This keeps the core product installable while preserving a direct integration path for OpenPlotters development builds. Setting `BIOS_REPORT_RENDERER=builtin` (or `fallback`/`deterministic`) forces the built-in renderer; deterministic screenshot fixtures use that setting so they do not depend on whether a development machine has OpenPlotters installed.

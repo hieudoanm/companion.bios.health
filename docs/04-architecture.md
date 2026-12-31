@@ -19,8 +19,8 @@ same dev server in the desktop shell.
 ## Python layering
 
 - `bioscore` contains pure numerical logic: signal metrics, response matrices, Gaussian-process models, optimization, offline search benchmarks, and reproducible optimization episodes.
-- `biosdata` contains dataset manifests, deterministic demo-data generation, the schema-versioned HDF5 trial-store boundary, public Pennsieve HDF5 normalization, and Pennsieve Discover inventory/cache tooling.
-- `api` translates HTTP requests into `bioscore`/`biosdata` calls, serializes Pydantic response models, persists experiment journal entries, and renders deterministic CSV/JSON report exports.
+- `biosdata` contains dataset manifests, deterministic demo-data generation, the schema-versioned HDF5 trial-store boundary, public Pennsieve HDF5 normalization, shallow multi-subject indexing, CSV/XLSX metadata normalization, and Pennsieve Discover inventory/cache tooling.
+- `api` translates HTTP requests into `bioscore`/`biosdata` calls, serializes Pydantic response models, persists experiment journal entries, coordinates SQLite-backed background import jobs, and renders deterministic CSV/JSON/SVG/PDF report exports.
 
 ## TypeScript layering
 
@@ -28,6 +28,14 @@ same dev server in the desktop shell.
 - `pages/` owns view composition.
 - `components/` owns rendering.
 - `App.tsx` owns page state and initial data loading.
+
+## Interactive rendering
+
+Dense physiological traces use uPlot because large downsampled arrays need canvas-backed zooming and cursor synchronization. Three-dimensional surrogate surfaces use Plotly, loaded lazily so the initial workbench bundle remains small; observed heatmaps and report figures remain lightweight SVG. Plotly is never used for observed evidence without a visible surrogate-model label.
+
+## Background jobs
+
+Potentially long source-HDF5 normalization runs through a local SQLite job table and an in-process worker thread. The API remains responsive, progress is persisted after each normalized stimulation, queued jobs can be canceled, and interrupted running jobs are marked failed when a new API process starts. This is deliberately not a distributed cloud queue.
 
 ## Generated artifacts
 

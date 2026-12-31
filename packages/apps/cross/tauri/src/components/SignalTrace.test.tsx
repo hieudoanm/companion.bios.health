@@ -14,5 +14,7 @@ describe('SignalTrace', () => {
       />,
     );
     expect(screen.getByRole('img', { name: 'ECG' })).toBeInTheDocument();
+    expect(screen.getByText(/showing static fallback/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reset zoom' })).toBeDisabled();
   });
 });

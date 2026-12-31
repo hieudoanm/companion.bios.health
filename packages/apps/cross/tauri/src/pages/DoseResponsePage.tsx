@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { DoseHeatmap } from '../components/DoseHeatmap';
+import { PlotlySurface } from '../components/PlotlySurface';
 import { api } from '../lib/api';
 import type { DoseResponseMatrix, ResponseSurface } from '../types';
 
 interface DoseResponsePageProps {
   matrix: DoseResponseMatrix;
+  onOpenMethods: () => void;
 }
 
-type SurfaceMode = 'observed' | 'neural' | 'gp' | 'uncertainty' | 'acquisition';
+type SurfaceMode =
+  'observed' | 'neural' | 'gp' | 'uncertainty' | 'acquisition' | 'gp3d' | 'uncertainty3d';
 
 const modes: Array<{ id: SurfaceMode; label: string }> = [
   { id: 'observed', label: 'Observed cardiac' },
@@ -15,6 +18,8 @@ const modes: Array<{ id: SurfaceMode; label: string }> = [
   { id: 'gp', label: 'GP mean' },
   { id: 'uncertainty', label: 'Uncertainty' },
   { id: 'acquisition', label: 'Acquisition' },
+  { id: 'gp3d', label: '3D GP mean' },
+  { id: 'uncertainty3d', label: '3D uncertainty' },
 ];
 
 const modeDescriptions: Record<SurfaceMode, string> = {
@@ -27,9 +32,12 @@ const modeDescriptions: Record<SurfaceMode, string> = {
     'Gaussian-process posterior standard deviation. Larger values indicate parameter regions where the surrogate is less constrained by observations.',
   acquisition:
     'Expected-improvement score for minimization. It combines predicted response and uncertainty to illustrate offline candidate prioritization.',
+  gp3d: 'Three-dimensional Gaussian-process posterior mean. White markers distinguish finite observed cells from the continuous surrogate surface.',
+  uncertainty3d:
+    'Three-dimensional posterior standard deviation. Elevated regions are less constrained by observations and should not be interpreted as response magnitude.',
 };
 
-export function DoseResponsePage({ matrix }: DoseResponsePageProps) {
+export function DoseResponsePage({ matrix, onOpenMethods }: DoseResponsePageProps) {
   const [surface, setSurface] = useState<ResponseSurface | null>(null);
   const [mode, setMode] = useState<SurfaceMode>('observed');
   const [selected, setSelected] = useState<{ frequency: number; current: number } | null>(null);
@@ -130,6 +138,24 @@ export function DoseResponsePage({ matrix }: DoseResponsePageProps) {
     return row >= 0 && column >= 0 ? (view.values[row]?.[column] ?? null) : null;
   }, [selected, view]);
 
+  const observedPoints = useMemo(
+    () =>
+      matrix.cardiac_response_bpm.flatMap((row, rowIndex) =>
+        row.flatMap((value, columnIndex) =>
+          value !== null && Number.isFinite(value)
+            ? [
+                {
+                  frequency: matrix.frequencies_hz[rowIndex],
+                  current: matrix.currents_ma[columnIndex],
+                  value,
+                },
+              ]
+            : [],
+        ),
+      ),
+    [matrix],
+  );
+
   return (
     <div className="grid gap-5 xl:grid-cols-[1fr_22rem]">
       <div className="grid min-w-0 gap-4">
@@ -138,7 +164,9 @@ export function DoseResponsePage({ matrix }: DoseResponsePageProps) {
           aria-label="Surface mode"
         >
           {modes.map((item) => {
-            const disabled = !surface && ['gp', 'uncertainty', 'acquisition'].includes(item.id);
+            const disabled =
+              !surface &&
+              ['gp', 'uncertainty', 'acquisition', 'gp3d', 'uncertainty3d'].includes(item.id);
             return (
               <button
                 key={item.id}
@@ -164,18 +192,39 @@ export function DoseResponsePage({ matrix }: DoseResponsePageProps) {
             </span>
           ) : null}
         </div>
-        <DoseHeatmap
-          title={view.title}
-          frequencies={view.frequencies}
-          currents={view.currents}
-          values={view.values}
-          unit={view.unit}
-          palette={view.palette}
-          positiveColor={view.positiveColor}
-          lowLabel={view.lowLabel}
-          highLabel={view.highLabel}
-          onSelect={(frequency, current) => setSelected({ frequency, current })}
-        />
+        {mode === 'gp3d' && surface ? (
+          <PlotlySurface
+            title="Gaussian-process posterior mean surface"
+            frequencies={surface.frequencies_hz}
+            currents={surface.currents_ma}
+            values={surface.gp_mean_bpm}
+            zLabel="Δ bpm"
+            colorScale="teal"
+            observed={observedPoints}
+          />
+        ) : mode === 'uncertainty3d' && surface ? (
+          <PlotlySurface
+            title="Gaussian-process posterior uncertainty surface"
+            frequencies={surface.frequencies_hz}
+            currents={surface.currents_ma}
+            values={surface.gp_std_bpm}
+            zLabel="σ bpm"
+            colorScale="blue"
+          />
+        ) : (
+          <DoseHeatmap
+            title={view.title}
+            frequencies={view.frequencies}
+            currents={view.currents}
+            values={view.values}
+            unit={view.unit}
+            palette={view.palette}
+            positiveColor={view.positiveColor}
+            lowLabel={view.lowLabel}
+            highLabel={view.highLabel}
+            onSelect={(frequency, current) => setSelected({ frequency, current })}
+          />
+        )}
       </div>
       <aside className="scientific-panel h-fit rounded-xl p-5">
         <h2 className="text-lg font-medium text-slate-100">Surface interpretation</h2>
@@ -210,7 +259,14 @@ export function DoseResponsePage({ matrix }: DoseResponsePageProps) {
             </dd>
           </div>
         </dl>
-        <p className="mt-5 text-xs leading-5 text-slate-500">
+        <button
+          type="button"
+          onClick={onOpenMethods}
+          className="mt-5 rounded-full border border-teal-300/40 px-3 py-1.5 text-xs text-teal-200 hover:bg-teal-300 hover:text-slate-950"
+        >
+          Open methods and anatomy guide
+        </button>
+        <p className="mt-4 text-xs leading-5 text-slate-500">
           Research visualization only. It does not encode safety, efficacy, or human dosing
           recommendations.
         </p>

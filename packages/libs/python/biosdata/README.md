@@ -44,3 +44,11 @@ reads named matrix columns, selects `processed_ecg` with `raw_ecg` fallback,
 detects onset from `stim_timing`, resamples to a shared target rate (5 kHz by
 default), and preserves protocol/provenance attrs. Use `--dry-run --max-trials 2`
 for validation without writing output.
+
+## Shallow Pennsieve index
+
+```bash
+uv run biosdata-pennsieve-index
+```
+
+The index scans cached subject HDF5 structure without loading large signal arrays, normalizes cached CSV/XLSX metadata where present, and writes `pennsieve-index.json` under the cache metadata directory. It is intended for experiment discovery before running explicit background conversion jobs.

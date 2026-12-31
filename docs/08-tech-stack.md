@@ -4,9 +4,13 @@
 
 - Thin Tauri v2 shell around one shared React, strict TypeScript, Vite workbench in `packages/apps/cross/tauri`.
 - Tailwind CSS utility styling.
-- SVG-first scientific components; Plotly/uPlot integration planned.
+- uPlot canvas rendering for dense interactive physiological time series.
+- Plotly.js lazy-loaded only for three-dimensional surrogate surfaces.
+- SVG-first scientific components for heatmaps, episode charts, benchmark charts, anatomy, and report fallback rendering.
 - FastAPI, Pydantic, uvicorn.
-- NumPy, SciPy, h5py, scikit-learn, DuckDB/polars as the data layer grows.
+- NumPy, SciPy, h5py, openpyxl, scikit-learn.
+- SQLite local persistence for experiment journals and background jobs.
+- ReportLab for local PDF generation; optional OpenPlotters Python rendering when available in the local environment.
 
 ## Repository tooling
 

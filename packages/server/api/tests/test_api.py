@@ -1,3 +1,8 @@
+import threading
+import time
+import xml.etree.ElementTree as ET
+
+import h5py
 import numpy as np
 from biosdata.hdf5 import write_trials_hdf5
 from biosdata.pennsieve import cache_layout
@@ -49,6 +54,26 @@ def test_dose_response() -> None:
     assert len(body["cardiac_response_bpm"]) == 4
 
 
+def test_dose_response_endpoint_serializes_sparse_grid_null(monkeypatch) -> None:
+    import bios_api.app as app_module
+
+    def sparse_matrix():
+        return {
+            "frequencies_hz": [2.0, 10.0],
+            "currents_ma": [0.25, 1.0],
+            "cardiac_response_bpm": [[-1.0, None], [None, -4.0]],
+            "neural_response": [[0.1, None], [None, 0.4]],
+            "trial_counts": [[1, 0], [0, 1]],
+        }
+
+    monkeypatch.setattr(app_module, "dose_response_matrix", sparse_matrix)
+    response = client().get("/api/datasets/demo/dose-response")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["cardiac_response_bpm"] == [[-1.0, None], [None, -4.0]]
+    assert body["neural_response"] == [[0.1, None], [None, 0.4]]
+
+
 def test_ecg_analysis_endpoint() -> None:
     sample_rate = 500.0
     duration = 20.0
@@ -94,8 +119,10 @@ def test_benchmark_report_endpoint() -> None:
         "random",
         "gp-expected-improvement",
     ]
+    grid = body["strategies"][0]
     gp = body["strategies"][2]
     assert len(gp["steps"]) == 8
+    assert grid["final_regret_bpm"] > 0.0
     assert gp["final_regret_bpm"] == 0.0
 
 
@@ -125,6 +152,11 @@ def test_json_report_export() -> None:
     assert "bios-companion-report.json" in response.headers["content-disposition"]
     body = response.json()
     assert body["schema_version"] == "bioscompanion.report.v1"
+    assert body["trial_source"]["kind"] == "synthetic-generator"
+    assert "not experimental evidence" in body["evidence_boundary"]
+    assert body["parameter_ranges"]["frequency_hz"] == {"min": 2.0, "max": 30.0}
+    assert body["offline_optimizer"]["method"] == "gp-expected-improvement"
+    assert body["offline_optimizer"]["seed"] == 42
     assert body["trial_count"] == 24
     assert "benchmarks" in body
     assert "not a medical device" in body["safety_boundary"]
@@ -266,3 +298,226 @@ def test_json_report_export_converts_sparse_grid_nan_to_null(monkeypatch) -> Non
         assert body["dose_response"]["cardiac_response_bpm"] == [[-1.0, None], [None, -4.0]]
     finally:
         monkeypatch.setattr(exports, "dose_response_matrix", original)
+
+
+def test_pennsieve_index_endpoints(monkeypatch, tmp_path) -> None:
+    monkeypatch.setenv("BIOS_PENNSIEVE_CACHE", str(tmp_path))
+    missing = client().get("/api/datasets/pennsieve/index")
+    assert missing.status_code == 404
+
+    rebuilt = client().post("/api/datasets/pennsieve/index")
+    assert rebuilt.status_code == 200
+    body = rebuilt.json()
+    assert body["schema_version"] == "bioscompanion.pennsieve-index.v1"
+    assert body["subject_count"] == 0
+    assert body["index_path"].endswith("pennsieve-index.json")
+
+    loaded = client().get("/api/datasets/pennsieve/index")
+    assert loaded.status_code == 200
+    assert loaded.json()["schema_version"] == "bioscompanion.pennsieve-index.v1"
+
+
+def _write_import_job_source(path) -> None:
+    with h5py.File(path, "w") as store:
+        subject = store.create_group("subject-1")
+        stimulation = subject.create_group("stim-001")
+        ecg_rate = 100.0
+        neural_rate = 200.0
+        ecg_count = 200
+        neural_count = 400
+        ecg_time = 1_000.0 + np.arange(ecg_count) / ecg_rate
+        neural_time = 1_000.0 + np.arange(neural_count) / neural_rate
+        stim_timing = np.full(neural_count, -1.0)
+        stim_timing[100:104] = 1.0
+        ecg = stimulation.create_dataset(
+            "ecg",
+            data=np.column_stack([ecg_time, np.sin(ecg_time), np.cos(ecg_time)]),
+        )
+        ecg.attrs["_column_names"] = np.asarray(
+            ["timestamps", "raw_ecg", "processed_ecg"], dtype=object
+        )
+        ecg.attrs["frequency_hz"] = ecg_rate
+        neural = stimulation.create_dataset(
+            "neural",
+            data=np.column_stack(
+                [neural_time, np.sin(neural_time), np.cos(neural_time), stim_timing]
+            ),
+        )
+        neural.attrs["_column_names"] = np.asarray(
+            ["timestamps", "record1", "record2", "stim_timing"], dtype=object
+        )
+        neural.attrs["frequency_hz"] = neural_rate
+        stimulation.attrs["frequency_Hz"] = 10.0
+        stimulation.attrs["current_uA"] = 500.0
+
+
+def test_pennsieve_import_job_lifecycle(monkeypatch, tmp_path) -> None:
+    monkeypatch.setenv("BIOS_JOB_DB", str(tmp_path / "jobs.sqlite3"))
+    source = tmp_path / "subject-1.hdf5"
+    output = tmp_path / "canonical.h5"
+    _write_import_job_source(source)
+
+    api = client()
+    created = api.post(
+        "/api/jobs/pennsieve-import",
+        json={
+            "input_path": str(source),
+            "output_path": str(output),
+            "target_rate_hz": 100.0,
+            "max_trials": 1,
+            "force": False,
+        },
+    )
+    assert created.status_code == 200
+    job = created.json()
+    assert job["kind"] == "pennsieve-import"
+    assert job["progress_total"] == 1
+
+    final = job
+    for _ in range(100):
+        response = api.get(f"/api/jobs/{job['job_id']}")
+        assert response.status_code == 200
+        final = response.json()
+        if final["status"] in {"completed", "failed", "canceled"}:
+            break
+        time.sleep(0.05)
+    assert final["status"] == "completed"
+    assert final["progress_completed"] == 1
+    assert final["result"]["trial_count"] == 1
+    assert output.is_file()
+
+    listed = api.get("/api/jobs")
+    assert listed.status_code == 200
+    assert listed.json()[0]["job_id"] == job["job_id"]
+
+    cancel = api.post(f"/api/jobs/{job['job_id']}/cancel")
+    assert cancel.status_code == 409
+
+    duplicate = api.post(
+        "/api/jobs/pennsieve-import",
+        json={"input_path": str(source), "output_path": str(output), "target_rate_hz": 100.0},
+    )
+    assert duplicate.status_code == 422
+
+
+def test_api_remains_responsive_during_import_and_cancels_queued_job(monkeypatch, tmp_path) -> None:
+    import bios_api.jobs as jobs_module
+
+    monkeypatch.setenv("BIOS_JOB_DB", str(tmp_path / "jobs.sqlite3"))
+    source = tmp_path / "subject-1.hdf5"
+    _write_import_job_source(source)
+    started = threading.Event()
+    release = threading.Event()
+    original_import = jobs_module.import_pennsieve_hdf5
+
+    def blocking_import(*args, **kwargs):
+        started.set()
+        if not release.wait(timeout=5.0):
+            raise RuntimeError("test release timed out")
+        return original_import(*args, **kwargs)
+
+    monkeypatch.setattr(jobs_module, "import_pennsieve_hdf5", blocking_import)
+    api = client()
+    first = api.post(
+        "/api/jobs/pennsieve-import",
+        json={
+            "input_path": str(source),
+            "output_path": str(tmp_path / "first.h5"),
+            "target_rate_hz": 100.0,
+            "max_trials": 1,
+        },
+    )
+    assert first.status_code == 200
+    assert started.wait(timeout=2.0)
+
+    before = time.perf_counter()
+    health = api.get("/api/health")
+    elapsed = time.perf_counter() - before
+    assert health.status_code == 200
+    assert elapsed < 1.0
+
+    second = api.post(
+        "/api/jobs/pennsieve-import",
+        json={
+            "input_path": str(source),
+            "output_path": str(tmp_path / "second.h5"),
+            "target_rate_hz": 100.0,
+            "max_trials": 1,
+        },
+    )
+    assert second.status_code == 200
+    canceled = api.post(f"/api/jobs/{second.json()['job_id']}/cancel")
+    assert canceled.status_code == 200
+    assert canceled.json()["status"] == "canceled"
+
+    release.set()
+    final = first.json()
+    for _ in range(100):
+        final = api.get(f"/api/jobs/{first.json()['job_id']}").json()
+        if final["status"] in {"completed", "failed", "canceled"}:
+            break
+        time.sleep(0.05)
+    assert final["status"] == "completed"
+
+
+def test_pennsieve_hdf5_files_endpoint(monkeypatch, tmp_path) -> None:
+    monkeypatch.setenv("BIOS_PENNSIEVE_CACHE", str(tmp_path))
+    raw_root, _ = cache_layout(tmp_path)
+    source = raw_root / "files" / "primary" / "sub-1" / "subject-1.hdf5"
+    source.parent.mkdir(parents=True)
+    source.write_bytes(b"not-validated-here")
+    response = client().get("/api/datasets/pennsieve/hdf5-files")
+    assert response.status_code == 200
+    body = response.json()
+    assert body[0]["path"] == str(source)
+    assert body[0]["relative_path"] == "files/primary/sub-1/subject-1.hdf5"
+    assert body[0]["file_size_bytes"] == source.stat().st_size
+
+
+def test_visual_svg_and_pdf_report_exports() -> None:
+    svg_response = client().get("/api/export/report.svg")
+    assert svg_response.status_code == 200
+    assert svg_response.headers["content-type"].startswith("image/svg+xml")
+    assert "bios-companion-report.svg" in svg_response.headers["content-disposition"]
+    assert svg_response.text.startswith("<svg")
+    assert "bioscompanion.visual-report.v1" in svg_response.text
+    assert "offline GP optimizer seed 42" in svg_response.text
+    assert "source synthetic-generator" in svg_response.text
+    assert "not experimental evidence" in svg_response.text
+    opening = svg_response.text.split("</svg>", 1)[0]
+    nested_start = opening.find("<svg", 1)
+    assert nested_start > 0
+    nested_opening = opening[nested_start : opening.find(">", nested_start)]
+    assert nested_opening.count("width=") == 1
+    assert nested_opening.count("height=") == 1
+    ET.fromstring(svg_response.text)
+    assert "not a medical device" in svg_response.text
+
+    pdf_response = client().get("/api/export/report.pdf")
+    assert pdf_response.status_code == 200
+    assert pdf_response.headers["content-type"] == "application/pdf"
+    assert pdf_response.content.startswith(b"%PDF")
+    assert len(pdf_response.content) > 1000
+
+
+def test_visual_svg_report_is_byte_deterministic() -> None:
+    first = client().get("/api/export/report.svg")
+    second = client().get("/api/export/report.svg")
+    assert first.status_code == second.status_code == 200
+    assert first.content == second.content
+
+
+def test_visual_report_renderer_can_be_forced_to_builtin(monkeypatch) -> None:
+    monkeypatch.setenv("BIOS_REPORT_RENDERER", "builtin")
+    from bios_api.reports import visual_report_svg
+
+    svg, renderer = visual_report_svg()
+    assert renderer == "builtin-deterministic-svg"
+    assert svg.startswith("<svg")
+
+
+def test_visual_pdf_report_is_byte_deterministic() -> None:
+    first = client().get("/api/export/report.pdf")
+    second = client().get("/api/export/report.pdf")
+    assert first.status_code == second.status_code == 200
+    assert first.content == second.content

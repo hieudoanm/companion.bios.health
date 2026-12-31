@@ -108,6 +108,25 @@ def test_imports_direct_layout_and_falls_back_to_raw_ecg(tmp_path: Path) -> None
     assert trials[0].ecg[0] == pytest.approx(0.0)
 
 
+def test_imports_multiple_subjects_and_reports_progress(tmp_path: Path) -> None:
+    source = tmp_path / "multi-subject.hdf5"
+    with h5py.File(source, "w") as store:
+        for subject_id in ("subject-a", "subject-b"):
+            subject = store.create_group(subject_id)
+            _write_stimulation(subject.create_group("stim-001"))
+
+    progress: list[tuple[int, int]] = []
+    trials = import_pennsieve_hdf5(
+        source,
+        target_rate_hz=200.0,
+        progress_callback=lambda completed, total: progress.append((completed, total)),
+    )
+
+    assert len(trials) == 2
+    assert {trial.subject_id for trial in trials} == {"subject-a", "subject-b"}
+    assert progress == [(1, 2), (2, 2)]
+
+
 def test_missing_neural_channel_is_an_explicit_error(tmp_path: Path) -> None:
     source = write_source(tmp_path / "subject-2.hdf5")
     with pytest.raises(ValueError, match="neural channel"):

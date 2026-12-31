@@ -6,9 +6,9 @@ cardiac response analysis, neural biomarkers, and dose-response optimization.
 ## Structure
 
 - `packages/apps/cross/tauri` — React + strict TypeScript + Vite scientific workbench in a thin Tauri shell.
-- `packages/server/api` — FastAPI + Pydantic local analysis service.
+- `packages/server/api` — FastAPI + Pydantic local analysis, report-export, experiment-journal, and background-job service.
 - `packages/libs/python/bioscore` — pure signal-processing and dose-response logic.
-- `packages/libs/python/biosdata` — dataset manifests, Pennsieve inventory/cache tooling, source-HDF5 normalization, HDF5 exchange stores, and deterministic demo data.
+- `packages/libs/python/biosdata` — dataset manifests, Pennsieve inventory/cache/index tooling, source-HDF5 normalization, HDF5 exchange stores, and deterministic demo data.
 - `packages/landing` — Next.js static-export landing site.
 - `assets/` — canonical branding sources and generated package assets.
 - `scripts/` — curl/local installation entry points.
@@ -32,7 +32,7 @@ cd packages/apps/cross/tauri && pnpm dev    # workbench on :1420
 
 - pnpm workspace + Turborepo; TypeScript strict mode.
 - Python uses uv, hatchling, ruff, pytest, and explicit type annotations.
-- Keep scientific logic in `bioscore`; API code must remain a thin adapter.
+- Keep scientific logic in `bioscore`; API code must remain a thin adapter except for explicit persistence/job orchestration boundaries.
 - Keep rendering components separate from API transport code.
 - The Tauri shell stays thin; no scientific logic belongs in Rust host code.
 - Generated branding, icons, screenshots, and exported static assets must be regenerated rather than hand-edited.

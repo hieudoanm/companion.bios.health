@@ -10,9 +10,15 @@ interface SignalsPageProps {
   trials: TrialSummary[];
   selectedTrialId: string;
   onSelectTrial: (trialId: string) => void;
+  onOpenMethods: () => void;
 }
 
-export function SignalsPage({ trials, selectedTrialId, onSelectTrial }: SignalsPageProps) {
+export function SignalsPage({
+  trials,
+  selectedTrialId,
+  onSelectTrial,
+  onOpenMethods,
+}: SignalsPageProps) {
   const [detail, setDetail] = useState<TrialDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -87,8 +93,17 @@ export function SignalsPage({ trials, selectedTrialId, onSelectTrial }: SignalsP
           </div>
           {hasProvenance ? (
             <section className="scientific-panel rounded-xl p-5">
-              <div className="font-mono text-xs tracking-wide text-teal-300 uppercase">
-                Trial provenance and stimulation parameters
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="font-mono text-xs tracking-wide text-teal-300 uppercase">
+                  Trial provenance and stimulation parameters
+                </div>
+                <button
+                  type="button"
+                  onClick={onOpenMethods}
+                  className="rounded-full border border-teal-300/40 px-3 py-1 text-xs text-teal-200 hover:bg-teal-300 hover:text-slate-950"
+                >
+                  Interpretation guide
+                </button>
               </div>
               <dl className="mt-4 grid gap-3 font-mono text-xs text-slate-400 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
@@ -138,6 +153,8 @@ export function SignalsPage({ trials, selectedTrialId, onSelectTrial }: SignalsP
             color="#2dd4bf"
             unit="a.u."
             stimulationOnsetS={detail.stimulation_onset_s}
+            syncKey="trial-signals"
+            rPeakTimesS={detail.r_peak_times_s}
           />
           <SignalTrace
             title="Vagus nerve recording"
@@ -146,6 +163,7 @@ export function SignalsPage({ trials, selectedTrialId, onSelectTrial }: SignalsP
             color="#93c5fd"
             unit="a.u."
             stimulationOnsetS={detail.stimulation_onset_s}
+            syncKey="trial-signals"
           />
         </>
       )}

@@ -23,8 +23,8 @@ class ResponseMatrix(TypedDict):
 
     frequencies_hz: list[float]
     currents_ma: list[float]
-    cardiac_response_bpm: list[list[float]]
-    neural_response: list[list[float]]
+    cardiac_response_bpm: list[list[float | None]]
+    neural_response: list[list[float | None]]
     trial_counts: list[list[int]]
 
 
@@ -45,9 +45,13 @@ def build_response_matrix(
     for item in observations:
         row = frequency_index[float(item.frequency_hz)]
         column = current_index[float(item.current_ma)]
-        buckets[row][column].append(float(item.cardiac_response_bpm))
+        cardiac_response = float(item.cardiac_response_bpm)
+        if np.isfinite(cardiac_response):
+            buckets[row][column].append(cardiac_response)
         if item.neural_response is not None:
-            neural_buckets[row][column].append(float(item.neural_response))
+            neural_response = float(item.neural_response)
+            if np.isfinite(neural_response):
+                neural_buckets[row][column].append(neural_response)
 
     values = np.full((len(frequencies), len(currents)), np.nan)
     neural = np.full_like(values, np.nan)
@@ -60,10 +64,19 @@ def build_response_matrix(
             if neural_buckets[row][column]:
                 neural[row, column] = float(np.mean(neural_buckets[row][column]))
 
+    def nullable_rows(array: np.ndarray) -> list[list[float | None]]:
+        return [
+            [
+                float(array[row, column]) if np.isfinite(array[row, column]) else None
+                for column in range(array.shape[1])
+            ]
+            for row in range(array.shape[0])
+        ]
+
     return {
         "frequencies_hz": frequencies,
         "currents_ma": currents,
-        "cardiac_response_bpm": values.tolist(),
-        "neural_response": neural.tolist(),
+        "cardiac_response_bpm": nullable_rows(values),
+        "neural_response": nullable_rows(neural),
         "trial_counts": counts.tolist(),
     }

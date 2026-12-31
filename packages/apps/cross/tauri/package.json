@@ -28,8 +28,10 @@
     "e2e:fixtures": "python3 e2e/write_fixtures.py"
   },
   "dependencies": {
+    "plotly.js-dist-min": "4.3.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "uplot": "1.6.32"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

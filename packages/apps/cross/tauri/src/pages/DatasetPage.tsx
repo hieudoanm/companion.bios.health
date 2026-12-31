@@ -1,4 +1,5 @@
 import { MetricCard } from '../components/MetricCard';
+import { PennsieveOperations } from '../components/PennsieveOperations';
 import { api } from '../lib/api';
 import { formatBytes } from '../lib/format';
 import type { DatasetManifest, PennsieveCacheStatus, TrialSource, TrialSummary } from '../types';
@@ -139,6 +140,8 @@ uv run biosdata-pennsieve download`}</pre>
         </div>
       </section>
 
+      <PennsieveOperations />
+
       <section className="scientific-panel rounded-xl p-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
@@ -164,6 +167,18 @@ uv run biosdata-pennsieve download`}</pre>
               className="rounded-full border border-slate-600 px-4 py-2 text-sm text-slate-300 hover:border-teal-300 hover:text-teal-200"
             >
               Download JSON report
+            </a>
+            <a
+              href={api.exportUrl('/api/export/report.svg')}
+              className="rounded-full border border-slate-600 px-4 py-2 text-sm text-slate-300 hover:border-teal-300 hover:text-teal-200"
+            >
+              SVG report
+            </a>
+            <a
+              href={api.exportUrl('/api/export/report.pdf')}
+              className="rounded-full border border-slate-600 px-4 py-2 text-sm text-slate-300 hover:border-teal-300 hover:text-teal-200"
+            >
+              PDF report
             </a>
           </div>
         </div>

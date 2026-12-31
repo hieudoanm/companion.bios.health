@@ -10,7 +10,7 @@ a byte-for-byte archival copy.
 import argparse
 import json
 import re
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from fractions import Fraction
 from pathlib import Path
 from typing import Any
@@ -238,6 +238,7 @@ def import_pennsieve_hdf5(
     neural_channel: str = DEFAULT_NEURAL_CHANNEL,
     ecg_column: str = DEFAULT_ECG_COLUMN,
     max_trials: int | None = None,
+    progress_callback: Callable[[int, int], None] | None = None,
 ) -> tuple[TrialRecording, ...]:
     """Import one subject-level or combined Pennsieve HDF5 file."""
 
@@ -249,7 +250,14 @@ def import_pennsieve_hdf5(
 
     trials: list[TrialRecording] = []
     with h5py.File(source, "r") as store:
-        for subject_id, subject_group in _subject_groups(store):
+        subject_groups = list(_subject_groups(store))
+        total = sum(
+            len([key for key in subject_group if _is_stimulation_group(subject_group[key])])
+            for _, subject_group in subject_groups
+        )
+        if max_trials is not None:
+            total = min(total, max_trials)
+        for subject_id, subject_group in subject_groups:
             stimulation_keys = [
                 key
                 for key in sorted(subject_group.keys())
@@ -270,6 +278,8 @@ def import_pennsieve_hdf5(
                         ecg_column=ecg_column,
                     )
                 )
+                if progress_callback is not None:
+                    progress_callback(len(trials), total)
                 if max_trials is not None and len(trials) >= max_trials:
                     return tuple(trials)
     if not trials:

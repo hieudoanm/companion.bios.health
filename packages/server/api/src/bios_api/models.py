@@ -57,13 +57,14 @@ class TrialDetail(TrialSummary):
     ecg: list[float]
     neural: list[float]
     downsampled: bool
+    r_peak_times_s: list[float]
 
 
 class DoseResponseMatrix(BaseModel):
     frequencies_hz: list[float]
     currents_ma: list[float]
-    cardiac_response_bpm: list[list[float]]
-    neural_response: list[list[float]]
+    cardiac_response_bpm: list[list[float | None]]
+    neural_response: list[list[float | None]]
     trial_counts: list[list[int]]
 
 
@@ -219,3 +220,41 @@ class ExperimentSummaryModel(BaseModel):
     best_frequency_hz: float
     best_current_ma: float
     final_regret_bpm: float
+
+
+class PennsieveImportJobRequest(BaseModel):
+    input_path: str = Field(min_length=1)
+    output_path: str = Field(min_length=1)
+    target_rate_hz: float = Field(default=5000.0, gt=0)
+    neural_channel: str = Field(default="record1", min_length=1)
+    ecg_column: str = Field(default="processed_ecg", min_length=1)
+    max_trials: int | None = Field(default=None, ge=1)
+    force: bool = False
+
+
+class JobModel(BaseModel):
+    schema_version: str
+    job_id: str
+    kind: str
+    status: str
+    created_at: str
+    started_at: str | None
+    finished_at: str | None
+    input_path: str
+    output_path: str
+    target_rate_hz: float
+    neural_channel: str
+    ecg_column: str
+    max_trials: int | None
+    force: bool
+    progress_total: int
+    progress_completed: int
+    message: str
+    error: str | None
+    result: dict[str, object] | None
+
+
+class PennsieveHdf5FileModel(BaseModel):
+    path: str
+    relative_path: str
+    file_size_bytes: int

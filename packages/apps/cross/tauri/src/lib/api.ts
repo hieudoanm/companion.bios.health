@@ -6,6 +6,9 @@ import type {
   OptimizationEpisode,
   OptimizationResult,
   PennsieveCacheStatus,
+  PennsieveHdf5File,
+  PennsieveIndex,
+  AnalysisJob,
   ResponseSurface,
   BenchmarkReport,
   TrialDetail,
@@ -42,6 +45,25 @@ export const api = {
   benchmarks: () => getJson<BenchmarkReport>('/api/datasets/demo/benchmarks'),
   multiseedBenchmarks: () => getJson<MultiSeedBenchmark>('/api/datasets/demo/benchmarks/multiseed'),
   pennsieveCache: () => getJson<PennsieveCacheStatus>('/api/datasets/pennsieve/cache'),
+  pennsieveIndex: () => getJson<PennsieveIndex>('/api/datasets/pennsieve/index'),
+  rebuildPennsieveIndex: () =>
+    postJson<Record<string, never>, PennsieveIndex>('/api/datasets/pennsieve/index', {}),
+  pennsieveHdf5Files: () => getJson<PennsieveHdf5File[]>('/api/datasets/pennsieve/hdf5-files'),
+  jobs: () => getJson<AnalysisJob[]>('/api/jobs'),
+  createImportJob: (body: {
+    input_path: string;
+    output_path: string;
+    target_rate_hz: number;
+    neural_channel: string;
+    ecg_column: string;
+    max_trials: number | null;
+    force: boolean;
+  }) => postJson<typeof body, AnalysisJob>('/api/jobs/pennsieve-import', body),
+  cancelJob: (jobId: string) =>
+    postJson<Record<string, never>, AnalysisJob>(
+      `/api/jobs/${encodeURIComponent(jobId)}/cancel`,
+      {},
+    ),
   experiments: () => getJson<ExperimentSummary[]>('/api/experiments'),
   experiment: (experimentId: string) =>
     getJson<OptimizationEpisode>(`/api/experiments/${encodeURIComponent(experimentId)}`),

@@ -1,11 +1,14 @@
 """FastAPI application factory."""
 
+import threading
+
 import numpy as np
 from bioscore.dosing import ResponseMatrix
 from bioscore.ecg import analyze_ecg_response
 from bioscore.optimization import GaussianProcessSurrogate, propose_expected_improvement
 from biosdata.manifest import bios_sparc_vns_manifest
-from biosdata.pennsieve import cache_status, default_cache_root
+from biosdata.pennsieve import cache_layout, cache_status, default_cache_root
+from biosdata.pennsieve_index import read_pennsieve_index, write_pennsieve_index
 from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -21,6 +24,7 @@ from bios_api.demo import (
 )
 from bios_api.experiments import get_experiment, list_experiments, run_optimization_experiment
 from bios_api.exports import benchmarks_csv, experiment_steps_csv, report_payload, trials_csv
+from bios_api.jobs import JobStore
 from bios_api.models import (
     BayesianOptimizationRequest,
     BayesianOptimizationResponse,
@@ -31,14 +35,18 @@ from bios_api.models import (
     ECGAnalysisRequest,
     ExperimentSummaryModel,
     HealthResponse,
+    JobModel,
     MultiSeedBenchmarkModel,
     OptimizationEpisodeModel,
     OptimizationExperimentRequest,
     PennsieveCacheStatusModel,
+    PennsieveHdf5FileModel,
+    PennsieveImportJobRequest,
     ResponseSurfaceModel,
     TrialDetail,
     TrialSummary,
 )
+from bios_api.reports import visual_report_pdf, visual_report_svg
 from bios_api.surface import response_surface
 
 
@@ -50,6 +58,16 @@ def create_app() -> FastAPI:
             "Local-first research API for VNS dataset analysis and dose-response exploration."
         ),
     )
+    job_store_lock = threading.Lock()
+    job_store: JobStore | None = None
+
+    def jobs() -> JobStore:
+        nonlocal job_store
+        with job_store_lock:
+            if job_store is None:
+                job_store = JobStore()
+            return job_store
+
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[
@@ -90,6 +108,9 @@ def create_app() -> FastAPI:
             ecg=[float(value) for value in ecg],
             neural=[float(value) for value in neural],
             downsampled=ecg_downsampled or neural_downsampled,
+            r_peak_times_s=[
+                float(index / trial.sample_rate_hz) for index in summary.ecg_analysis.r_peaks
+            ],
         )
 
     @app.get("/api/datasets/demo/dose-response", response_model=DoseResponseMatrix)
@@ -122,6 +143,75 @@ def create_app() -> FastAPI:
     @app.get("/api/datasets/pennsieve/cache", response_model=PennsieveCacheStatusModel)
     def pennsieve_cache() -> PennsieveCacheStatusModel:
         return PennsieveCacheStatusModel.model_validate(cache_status(default_cache_root()))
+
+    @app.get("/api/datasets/pennsieve/index")
+    def pennsieve_index() -> dict[str, object]:
+        payload = read_pennsieve_index(default_cache_root())
+        if payload is None:
+            raise HTTPException(status_code=404, detail="Pennsieve index has not been generated")
+        return payload
+
+    @app.post("/api/datasets/pennsieve/index")
+    def rebuild_pennsieve_index() -> dict[str, object]:
+        try:
+            output = write_pennsieve_index(default_cache_root())
+        except (OSError, ValueError) as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
+        payload = read_pennsieve_index(default_cache_root())
+        if payload is None:
+            raise HTTPException(status_code=500, detail="Pennsieve index was not written")
+        return {**payload, "index_path": str(output)}
+
+    @app.get("/api/datasets/pennsieve/hdf5-files", response_model=list[PennsieveHdf5FileModel])
+    def pennsieve_hdf5_files() -> list[PennsieveHdf5FileModel]:
+        raw_root, _ = cache_layout(default_cache_root())
+        primary = raw_root / "files" / "primary"
+        paths = sorted(set(primary.glob("**/*.hdf5")) | set(primary.glob("**/*.h5")))
+        return [
+            PennsieveHdf5FileModel(
+                path=str(path),
+                relative_path=str(path.relative_to(raw_root)),
+                file_size_bytes=path.stat().st_size,
+            )
+            for path in paths
+            if path.is_file()
+        ]
+
+    @app.get("/api/jobs", response_model=list[JobModel])
+    def list_jobs() -> list[dict[str, object]]:
+        return jobs().list()
+
+    @app.post("/api/jobs/pennsieve-import", response_model=JobModel)
+    def create_pennsieve_import_job(request: PennsieveImportJobRequest) -> dict[str, object]:
+        try:
+            return jobs().create_pennsieve_import(
+                input_path=request.input_path,
+                output_path=request.output_path,
+                target_rate_hz=request.target_rate_hz,
+                neural_channel=request.neural_channel,
+                ecg_column=request.ecg_column,
+                max_trials=request.max_trials,
+                force=request.force,
+            )
+        except ValueError as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
+
+    @app.get("/api/jobs/{job_id}", response_model=JobModel)
+    def job_detail(job_id: str) -> dict[str, object]:
+        job = jobs().get(job_id)
+        if job is None:
+            raise HTTPException(status_code=404, detail="job not found")
+        return job
+
+    @app.post("/api/jobs/{job_id}/cancel", response_model=JobModel)
+    def cancel_job(job_id: str) -> dict[str, object]:
+        try:
+            job = jobs().cancel(job_id)
+        except ValueError as error:
+            raise HTTPException(status_code=409, detail=str(error)) from error
+        if job is None:
+            raise HTTPException(status_code=404, detail="job not found")
+        return job
 
     @app.get("/api/experiments", response_model=list[ExperimentSummaryModel])
     def experiments() -> list[ExperimentSummaryModel]:
@@ -179,6 +269,23 @@ def create_app() -> FastAPI:
         return JSONResponse(
             content=report_payload(),
             headers={"content-disposition": 'attachment; filename="bios-companion-report.json"'},
+        )
+
+    @app.get("/api/export/report.svg")
+    def export_report_svg() -> Response:
+        svg, _ = visual_report_svg()
+        return Response(
+            content=svg,
+            media_type="image/svg+xml; charset=utf-8",
+            headers={"content-disposition": 'attachment; filename="bios-companion-report.svg"'},
+        )
+
+    @app.get("/api/export/report.pdf")
+    def export_report_pdf() -> Response:
+        return Response(
+            content=visual_report_pdf(),
+            media_type="application/pdf",
+            headers={"content-disposition": 'attachment; filename="bios-companion-report.pdf"'},
         )
 
     @app.post("/api/analysis/ecg", response_model=ECGAnalysisModel)

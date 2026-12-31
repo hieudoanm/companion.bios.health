@@ -32,7 +32,9 @@ Initial derived biomarkers:
 
 An observed response grid is indexed by stimulation frequency and current. Each
 cell aggregates one or more trials and stores cardiac response, neural response,
-trial count, and uncertainty where available.
+trial count, and uncertainty where available. Missing or non-finite aggregate
+cells serialize as JSON `null`, not NaN, so sparse real-world grids remain valid
+strict JSON for the workbench.
 
 ## Gaussian-process response surface
 
@@ -53,6 +55,18 @@ subject/trial identifiers, frequency, current, sample rate, stimulation onset,
 optional protocol/provenance attrs, and compressed `ecg` and `neural` arrays.
 Stores are validated on load and are intended to be regenerable derived
 artifacts, not mutable databases.
+
+## Pennsieve shallow index
+
+Schema: `bioscompanion.pennsieve-index.v1`. The index is generated from cached immutable files without reading full signal matrices. It records subject/source identity, file size, optional digest, stimulation counts, parameter ranges, per-stimulation attrs, dataset shapes/dtypes/column names, normalized CSV/XLSX metadata tables, and warnings. It is a regenerable discovery artifact, not the analysis store.
+
+## Background job
+
+Schema: `bioscompanion.jobs.v1`. Jobs persist kind, status, timestamps, input/output paths, normalization options, progress counters, error details, and a machine-readable result payload. States are `queued`, `running`, `completed`, `failed`, and `canceled`. Running jobs found during API startup are marked failed because their worker no longer exists.
+
+## Visual report
+
+Schema: `bioscompanion.visual-report.v1`. The visual report references the machine-readable report schema and a SHA-256 source fingerprint, then stores OpenPlotters-compatible chart specifications. Wall-clock generation time is intentionally omitted from the visual artifact so identical input and renderer configuration produce byte-identical SVG. The rendered SVG records whether OpenPlotters or the deterministic built-in renderer produced it.
 
 ## Benchmark episode
 

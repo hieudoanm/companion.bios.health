@@ -5,10 +5,11 @@ import io
 import math
 from typing import Any
 
+from bioscore.experiment import run_gp_optimization_episode
 from biosdata.manifest import bios_sparc_vns_manifest
 
 from bios_api.benchmarks import benchmark_report, multiseed_benchmark_report
-from bios_api.demo import dose_response_matrix, trial_summaries
+from bios_api.demo import dose_response_matrix, response_oracle, trial_source, trial_summaries
 from bios_api.models import OptimizationEpisodeModel
 from bios_api.surface import response_surface
 
@@ -175,6 +176,17 @@ def report_payload() -> dict[str, Any]:
 
     summaries = trial_summaries()
     strongest = min(summaries, key=lambda trial: trial.ecg_analysis.delta_bpm)
+    oracle_x, oracle_y = response_oracle()
+    source_kind, source_detail, _source_count = trial_source()
+    frequencies = sorted({float(trial.frequency_hz) for trial in summaries})
+    currents = sorted({float(trial.current_ma) for trial in summaries})
+    offline_optimizer = run_gp_optimization_episode(
+        oracle_x,
+        oracle_y,
+        budget=8,
+        maximize=False,
+        seed=42,
+    )
     return json_safe(
         {
             "schema_version": "bioscompanion.report.v1",
@@ -183,14 +195,50 @@ def report_payload() -> dict[str, Any]:
                 "Research and education use only; not a medical device, clinical dosing system, "
                 "or stimulation-hardware controller."
             ),
+            "evidence_boundary": (
+                (
+                    "Deterministic synthetic demo data is development evidence only, "
+                    "not experimental evidence."
+                )
+                if source_kind.startswith("synthetic")
+                else (
+                    "Normalized research data requires signal-quality and metric validation "
+                    "before scientific inference."
+                )
+            ),
             "dataset": bios_sparc_vns_manifest().model_dump(),
             "trial_count": len(summaries),
             "subject_count": len({trial.subject_id for trial in summaries}),
+            "trial_source": {
+                "kind": source_kind,
+                "detail": source_detail,
+            },
+            "parameter_ranges": {
+                "frequency_hz": {
+                    "min": frequencies[0] if frequencies else None,
+                    "max": frequencies[-1] if frequencies else None,
+                },
+                "current_ma": {
+                    "min": currents[0] if currents else None,
+                    "max": currents[-1] if currents else None,
+                },
+            },
             "strongest_demo_response": {
                 "trial_id": strongest.trial_id,
                 "frequency_hz": strongest.frequency_hz,
                 "current_ma": strongest.current_ma,
                 "delta_bpm": strongest.ecg_analysis.delta_bpm,
+            },
+            "offline_optimizer": {
+                "method": "gp-expected-improvement",
+                "objective": "minimize cardiac_response_bpm on the local offline response oracle",
+                "budget": offline_optimizer.budget,
+                "seed": offline_optimizer.seed,
+                "best_response_bpm": offline_optimizer.best_response_bpm,
+                "best_frequency_hz": offline_optimizer.best_frequency_hz,
+                "best_current_ma": offline_optimizer.best_current_ma,
+                "evaluations_to_best": offline_optimizer.evaluations_to_best,
+                "final_regret_bpm": offline_optimizer.final_regret_bpm,
             },
             "dose_response": dose_response_matrix(),
             "response_surface": response_surface().model_dump(),

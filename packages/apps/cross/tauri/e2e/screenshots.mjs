@@ -55,6 +55,12 @@ async function routeApi(page) {
   const experiment = await fixture('experiment.json');
   const experimentStepsCsv = await fixture('experiment-steps.csv');
   const benchmarksCsv = await fixture('benchmarks.csv');
+  const pennsieveIndex = await fixture('pennsieve-index.json');
+  const pennsieveHdf5Files = await fixture('pennsieve-hdf5-files.json');
+  const jobs = await fixture('jobs.json');
+  const reportSvg = await fixture('report.svg');
+  const reportPdf = await readFile(join(FIXTURES_DIR, 'report.pdf'));
+  const firstJob = JSON.stringify(JSON.parse(jobs)[0]);
 
   await page.route('http://127.0.0.1:8000/api/**', async (route) => {
     const request = route.request();
@@ -85,6 +91,29 @@ async function routeApi(page) {
       body = multiseedBenchmarks;
     } else if (request.method() === 'GET' && pathname === '/api/datasets/pennsieve/cache') {
       body = pennsieveCache;
+    } else if (
+      (request.method() === 'GET' || request.method() === 'POST') &&
+      pathname === '/api/datasets/pennsieve/index'
+    ) {
+      body = pennsieveIndex;
+    } else if (request.method() === 'GET' && pathname === '/api/datasets/pennsieve/hdf5-files') {
+      body = pennsieveHdf5Files;
+    } else if (request.method() === 'GET' && pathname === '/api/jobs') {
+      body = jobs;
+    } else if (request.method() === 'POST' && pathname === '/api/jobs/pennsieve-import') {
+      body = firstJob;
+    } else if (
+      request.method() === 'GET' &&
+      pathname.startsWith('/api/jobs/') &&
+      !pathname.endsWith('/cancel')
+    ) {
+      body = firstJob;
+    } else if (
+      request.method() === 'POST' &&
+      pathname.startsWith('/api/jobs/') &&
+      pathname.endsWith('/cancel')
+    ) {
+      body = firstJob;
     } else if (request.method() === 'GET' && pathname === '/api/experiments') {
       body = experiments;
     } else if (
@@ -102,6 +131,16 @@ async function routeApi(page) {
       body = experiment;
     } else if (request.method() === 'GET' && pathname === '/api/export/report.json') {
       body = report;
+    } else if (request.method() === 'GET' && pathname === '/api/export/report.svg') {
+      await route.fulfill({ status: 200, contentType: 'image/svg+xml', body: reportSvg });
+      return;
+    } else if (request.method() === 'GET' && pathname === '/api/export/report.pdf') {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/pdf',
+        body: reportPdf,
+      });
+      return;
     } else if (request.method() === 'GET' && pathname === '/api/export/trials.csv') {
       await route.fulfill({ status: 200, contentType: 'text/csv; charset=utf-8', body: trialsCsv });
       return;
@@ -183,24 +222,40 @@ try {
   await capture(desktop.page, '08-dataset-full-desktop.png', { fullPage: true });
   await desktop.page.getByText('Pennsieve acquisition cache').scrollIntoViewIfNeeded();
   await capture(desktop.page, '09-dataset-acquisition-desktop.png');
+  await desktop.page.getByText('import completed').scrollIntoViewIfNeeded();
+  await capture(desktop.page, '30-dataset-index-jobs-desktop.png');
+  await desktop.page.getByText('Local data source').scrollIntoViewIfNeeded();
+  await capture(desktop.page, '31-dataset-report-exports-desktop.png');
   await desktop.page.evaluate(() => window.scrollTo(0, 0));
 
   await desktop.page.getByRole('button', { name: 'Signals' }).click();
   await desktop.page.getByText('R peaks', { exact: true }).waitFor();
+  await desktop.page.locator('canvas').first().waitFor();
   await desktop.page.waitForTimeout(500);
   await capture(desktop.page, '01-signals-desktop.png');
+  await capture(desktop.page, '32-signals-interactive-full-desktop.png', { fullPage: true });
 
   await desktop.page.getByRole('button', { name: 'Dose response' }).click();
   await desktop.page.locator('button[title]').first().click();
   await capture(desktop.page, '02-dose-response-desktop.png');
-  await desktop.page.getByRole('button', { name: 'Neural amplitude' }).click();
+  await desktop.page.getByRole('button', { name: 'Neural amplitude', exact: true }).click();
   await capture(desktop.page, '18-dose-neural-desktop.png');
-  await desktop.page.getByRole('button', { name: 'GP mean' }).click();
+  await desktop.page.getByRole('button', { name: 'GP mean', exact: true }).click();
   await capture(desktop.page, '19-dose-gp-mean-desktop.png');
-  await desktop.page.getByRole('button', { name: 'Uncertainty' }).click();
+  await desktop.page.getByRole('button', { name: 'Uncertainty', exact: true }).click();
   await capture(desktop.page, '20-dose-uncertainty-desktop.png');
-  await desktop.page.getByRole('button', { name: 'Acquisition' }).click();
+  await desktop.page.getByRole('button', { name: 'Acquisition', exact: true }).click();
   await capture(desktop.page, '21-dose-acquisition-desktop.png');
+  await desktop.page.getByRole('button', { name: '3D GP mean', exact: true }).click();
+  await desktop.page.getByText('rotate by dragging', { exact: false }).waitFor();
+  await desktop.page.waitForTimeout(1500);
+  await capture(desktop.page, '33-dose-gp-3d-desktop.png');
+  await desktop.page.getByRole('button', { name: '3D uncertainty', exact: true }).click();
+  await desktop.page.getByText('Three-dimensional posterior standard deviation', {
+    exact: false,
+  }).waitFor();
+  await desktop.page.waitForTimeout(1500);
+  await capture(desktop.page, '34-dose-uncertainty-3d-desktop.png');
 
   await desktop.page.getByRole('button', { name: 'Optimizer' }).click();
   await desktop.page.getByText('Prediction trace').waitFor();
@@ -227,6 +282,11 @@ try {
   await capture(desktop.page, '07-benchmarks-table-desktop.png');
   await desktop.page.getByText('Multi-seed robustness').scrollIntoViewIfNeeded();
   await capture(desktop.page, '15-benchmarks-multiseed-desktop.png');
+  await desktop.page.getByRole('button', { name: 'Methods' }).click();
+  await desktop.page.getByText('Vagus–heart pathway orientation').waitFor();
+  await desktop.page.waitForTimeout(500);
+  await capture(desktop.page, '35-methods-anatomy-desktop.png');
+  await capture(desktop.page, '36-methods-full-desktop.png', { fullPage: true });
   await desktop.context.close();
 
   const mobile = await openApp(browser, base, {
@@ -237,6 +297,8 @@ try {
   });
   await capture(mobile.page, '10-dataset-mobile.png');
   await capture(mobile.page, '25-dataset-full-mobile.png', { fullPage: true });
+  await mobile.page.getByText('import completed').scrollIntoViewIfNeeded();
+  await capture(mobile.page, '37-dataset-index-jobs-mobile.png');
   await mobile.page.getByRole('button', { name: 'Signals' }).click();
   await mobile.page.getByText('R peaks', { exact: true }).waitFor();
   await mobile.page.waitForTimeout(500);
@@ -245,8 +307,12 @@ try {
   await mobile.page.getByRole('button', { name: 'Dose response' }).click();
   await mobile.page.waitForTimeout(500);
   await capture(mobile.page, '12-dose-response-mobile.png');
-  await mobile.page.getByRole('button', { name: 'Uncertainty' }).click();
+  await mobile.page.getByRole('button', { name: 'Uncertainty', exact: true }).click();
   await capture(mobile.page, '27-dose-uncertainty-mobile.png');
+  await mobile.page.getByRole('button', { name: '3D GP mean', exact: true }).click();
+  await mobile.page.getByText('rotate by dragging', { exact: false }).waitFor();
+  await mobile.page.waitForTimeout(1500);
+  await capture(mobile.page, '38-dose-gp-3d-mobile.png');
   await mobile.page.getByRole('button', { name: 'Optimizer' }).click();
   await mobile.page.getByText('Prediction trace').waitFor();
   await mobile.page.getByRole('button', { name: 'Propose next dose' }).click();
@@ -263,6 +329,11 @@ try {
   await mobile.page.getByRole('button', { name: 'Dataset' }).click();
   await mobile.page.getByText('Pennsieve acquisition cache').scrollIntoViewIfNeeded();
   await capture(mobile.page, '17-dataset-acquisition-mobile.png');
+  await mobile.page.getByRole('button', { name: 'Methods' }).click();
+  await mobile.page.getByText('Vagus–heart pathway orientation').waitFor();
+  await mobile.page.waitForTimeout(500);
+  await capture(mobile.page, '39-methods-anatomy-mobile.png');
+  await capture(mobile.page, '40-methods-full-mobile.png', { fullPage: true });
   await mobile.context.close();
 } finally {
   await browser.close();
