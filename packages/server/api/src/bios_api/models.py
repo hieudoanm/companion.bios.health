@@ -40,6 +40,16 @@ class TrialSummary(BaseModel):
     stimulation_onset_s: float
     ecg_analysis: ECGAnalysisModel
     neural_analysis: NeuralResponseModel
+    stimulation_duration_s: float | None = None
+    pulse_width_us: float | None = None
+    polarity: str | None = None
+    stim_shape: str | None = None
+    neural_channel: str | None = None
+    ecg_column: str | None = None
+    source_trial_id: str | None = None
+    source_path: str | None = None
+    source_ecg_sample_rate_hz: float | None = None
+    source_neural_sample_rate_hz: float | None = None
 
 
 class TrialDetail(TrialSummary):
@@ -149,3 +159,63 @@ class PennsieveCacheStatusModel(BaseModel):
     cache_dir: str
     file_count: int
     total_bytes: int
+
+
+class ResponseSurfaceModel(BaseModel):
+    schema_version: str
+    objective: str
+    frequencies_hz: list[float]
+    currents_ma: list[float]
+    gp_mean_bpm: list[list[float]]
+    gp_std_bpm: list[list[float]]
+    acquisition: list[list[float]]
+
+
+class OptimizationStepModel(BaseModel):
+    step: int
+    frequency_hz: float
+    current_ma: float
+    response_bpm: float
+    predicted_mean_bpm: float | None
+    predicted_std_bpm: float | None
+    acquisition: float | None
+    best_response_bpm: float
+    best_frequency_hz: float
+    best_current_ma: float
+    simple_regret_bpm: float
+
+
+class OptimizationEpisodeModel(BaseModel):
+    schema_version: str
+    experiment_id: str
+    created_at: str
+    status: str
+    objective: str
+    budget: int
+    maximize: bool
+    seed: int | None
+    best_response_bpm: float
+    best_frequency_hz: float
+    best_current_ma: float
+    evaluations_to_best: int
+    final_regret_bpm: float
+    steps: list[OptimizationStepModel]
+
+
+class OptimizationExperimentRequest(BaseModel):
+    budget: int = Field(default=8, ge=2, le=24)
+    seed: int | None = Field(default=42, ge=0)
+    maximize: bool = False
+
+
+class ExperimentSummaryModel(BaseModel):
+    experiment_id: str
+    created_at: str
+    kind: str
+    status: str
+    budget: int
+    seed: int | None
+    best_response_bpm: float
+    best_frequency_hz: float
+    best_current_ma: float
+    final_regret_bpm: float

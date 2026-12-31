@@ -19,7 +19,8 @@ from bios_api.demo import (
     trial_source,
     trial_summaries,
 )
-from bios_api.exports import benchmarks_csv, report_payload, trials_csv
+from bios_api.experiments import get_experiment, list_experiments, run_optimization_experiment
+from bios_api.exports import benchmarks_csv, experiment_steps_csv, report_payload, trials_csv
 from bios_api.models import (
     BayesianOptimizationRequest,
     BayesianOptimizationResponse,
@@ -28,12 +29,17 @@ from bios_api.models import (
     DoseResponseMatrix,
     ECGAnalysisModel,
     ECGAnalysisRequest,
+    ExperimentSummaryModel,
     HealthResponse,
     MultiSeedBenchmarkModel,
+    OptimizationEpisodeModel,
+    OptimizationExperimentRequest,
     PennsieveCacheStatusModel,
+    ResponseSurfaceModel,
     TrialDetail,
     TrialSummary,
 )
+from bios_api.surface import response_surface
 
 
 def create_app() -> FastAPI:
@@ -95,6 +101,13 @@ def create_app() -> FastAPI:
         kind, detail, count = trial_source()
         return DataSourceModel(kind=kind, detail=detail, trial_count=count)
 
+    @app.get("/api/datasets/demo/response-surface", response_model=ResponseSurfaceModel)
+    def demo_response_surface() -> ResponseSurfaceModel:
+        try:
+            return response_surface()
+        except ValueError as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
+
     @app.get("/api/datasets/demo/benchmarks", response_model=BenchmarkReportModel)
     def demo_benchmarks() -> BenchmarkReportModel:
         return benchmark_report()
@@ -109,6 +122,41 @@ def create_app() -> FastAPI:
     @app.get("/api/datasets/pennsieve/cache", response_model=PennsieveCacheStatusModel)
     def pennsieve_cache() -> PennsieveCacheStatusModel:
         return PennsieveCacheStatusModel.model_validate(cache_status(default_cache_root()))
+
+    @app.get("/api/experiments", response_model=list[ExperimentSummaryModel])
+    def experiments() -> list[ExperimentSummaryModel]:
+        return list_experiments()
+
+    @app.post("/api/experiments/optimization", response_model=OptimizationEpisodeModel)
+    def create_optimization_experiment(
+        request: OptimizationExperimentRequest,
+    ) -> OptimizationEpisodeModel:
+        try:
+            return run_optimization_experiment(request)
+        except ValueError as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
+
+    @app.get("/api/experiments/{experiment_id}", response_model=OptimizationEpisodeModel)
+    def experiment_detail(experiment_id: str) -> OptimizationEpisodeModel:
+        experiment = get_experiment(experiment_id)
+        if experiment is None:
+            raise HTTPException(status_code=404, detail="experiment not found")
+        return experiment
+
+    @app.get("/api/experiments/{experiment_id}/steps.csv")
+    def experiment_steps_export(experiment_id: str) -> Response:
+        experiment = get_experiment(experiment_id)
+        if experiment is None:
+            raise HTTPException(status_code=404, detail="experiment not found")
+        return Response(
+            content=experiment_steps_csv(experiment),
+            media_type="text/csv; charset=utf-8",
+            headers={
+                "content-disposition": (
+                    f'attachment; filename="bios-companion-{experiment_id}-steps.csv"'
+                )
+            },
+        )
 
     @app.get("/api/export/trials.csv")
     def export_trials_csv() -> Response:

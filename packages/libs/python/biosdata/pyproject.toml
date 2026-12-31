@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "biosdata"
 version = "0.0.1"
-description = "Dataset manifests and deterministic demo data for BIOS Companion"
+description = "Dataset manifests, HDF5 exchange, Pennsieve import, and demo data for BIOS Companion"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
@@ -14,11 +14,13 @@ dependencies = [
   "numpy>=2.0",
   "pydantic>=2.0",
   "h5py>=3.11",
+  "scipy>=1.11",
 ]
 
 [project.scripts]
 biosdata-export-demo = "biosdata.hdf5:main"
 biosdata-pennsieve = "biosdata.pennsieve:main"
+biosdata-import-pennsieve = "biosdata.pennsieve_hdf5:main"
 
 [dependency-groups]
 dev = [

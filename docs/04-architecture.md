@@ -18,9 +18,9 @@ same dev server in the desktop shell.
 
 ## Python layering
 
-- `bioscore` contains pure numerical logic: signal metrics, response matrices, Gaussian-process models, optimization, and offline search benchmarks.
-- `biosdata` contains dataset manifests, deterministic demo-data generation, the schema-versioned HDF5 trial-store boundary, and Pennsieve Discover inventory/cache tooling.
-- `api` translates HTTP requests into `bioscore`/`biosdata` calls, serializes Pydantic response models, and renders deterministic CSV/JSON report exports.
+- `bioscore` contains pure numerical logic: signal metrics, response matrices, Gaussian-process models, optimization, offline search benchmarks, and reproducible optimization episodes.
+- `biosdata` contains dataset manifests, deterministic demo-data generation, the schema-versioned HDF5 trial-store boundary, public Pennsieve HDF5 normalization, and Pennsieve Discover inventory/cache tooling.
+- `api` translates HTTP requests into `bioscore`/`biosdata` calls, serializes Pydantic response models, persists experiment journal entries, and renders deterministic CSV/JSON report exports.
 
 ## TypeScript layering
 
@@ -35,7 +35,9 @@ Canonical SVG branding lives in `assets/branding/svg/`. Raster icons, package
 copies, Tauri icons, and screenshots are generated artifacts. Production
 screenshots are captured by Playwright scripts from built artifacts; workbench
 API traffic is routed to committed deterministic fixtures so captures do not
-depend on a running Python service.
+depend on a running Python service. `pnpm --filter @bios-companion/tauri e2e:fixtures`
+regenerates those fixtures by starting the real API against an isolated temporary
+experiment journal.
 
 ## Data policy
 
@@ -57,3 +59,23 @@ through `.part` files, verifies SHA-256, and writes a URL-free
 `cache-manifest.json`. Presigned download URLs remain in memory only. The shared
 default root is `~/.cache/bios-companion`, overridable with
 `BIOS_PENNSIEVE_CACHE`.
+
+## Pennsieve HDF5 normalization
+
+`biosdata.pennsieve_hdf5` reads subject-level public HDF5 files in which each
+stimulation group contains matrix-like `ecg` and `neural` datasets with named
+columns. It selects `processed_ecg` when available, otherwise `raw_ecg`; selects
+one neural recording channel (`record1` by default); detects stimulation onset
+from `stim_timing`; resamples both signals with `scipy.signal.resample_poly` to
+a shared target rate (5 kHz by default); and preserves frequency, current,
+duration, pulse-width, polarity, shape, channel, source-rate, and source-path
+metadata in the canonical derived store. Normalization is deterministic and
+regenerable; it is not a byte-for-byte archival copy.
+
+## Experiment journal
+
+Optimization episodes are synchronous fast offline simulations in the current
+release. Each completed episode is stored in a local SQLite database at
+`~/.cache/bios-companion/experiments.sqlite3` (or `BIOS_EXPERIMENT_DB`) both as
+summary columns and as an immutable schema-versioned JSON payload. This split
+keeps journal listing cheap while preserving complete step-level reproducibility.

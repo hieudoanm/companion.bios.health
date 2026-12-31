@@ -185,3 +185,84 @@ def test_pennsieve_cache_endpoint(monkeypatch, tmp_path) -> None:
     assert populated.status_code == 200
     assert populated.json()["populated"] is True
     assert populated.json()["file_count"] == 20
+
+
+def test_response_surface_endpoint() -> None:
+    response = client().get("/api/datasets/demo/response-surface")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["schema_version"] == "bioscompanion.response-surface.v1"
+    assert len(body["frequencies_hz"]) == 29
+    assert len(body["currents_ma"]) == 25
+    assert len(body["gp_mean_bpm"]) == 29
+    assert len(body["gp_mean_bpm"][0]) == 25
+    assert min(min(row) for row in body["gp_std_bpm"]) >= 0.0
+    assert min(min(row) for row in body["acquisition"]) >= 0.0
+
+
+def test_optimization_experiment_journal_and_csv(monkeypatch, tmp_path) -> None:
+    monkeypatch.setenv("BIOS_EXPERIMENT_DB", str(tmp_path / "experiments.sqlite3"))
+    created = client().post(
+        "/api/experiments/optimization",
+        json={"budget": 6, "seed": 42, "maximize": False},
+    )
+    assert created.status_code == 200
+    experiment = created.json()
+    assert experiment["schema_version"] == "bioscompanion.optimization-episode.v1"
+    assert experiment["status"] == "completed"
+    assert experiment["seed"] == 42
+    assert len(experiment["steps"]) == 6
+    assert experiment["steps"][0]["predicted_mean_bpm"] is None
+    assert experiment["steps"][2]["predicted_mean_bpm"] is not None
+
+    listed = client().get("/api/experiments")
+    assert listed.status_code == 200
+    assert listed.json()[0]["experiment_id"] == experiment["experiment_id"]
+    assert "steps" not in listed.json()[0]
+
+    detail = client().get(f"/api/experiments/{experiment['experiment_id']}")
+    assert detail.status_code == 200
+    assert detail.json()["experiment_id"] == experiment["experiment_id"]
+
+    csv_response = client().get(f"/api/experiments/{experiment['experiment_id']}/steps.csv")
+    assert csv_response.status_code == 200
+    lines = csv_response.text.strip().splitlines()
+    assert len(lines) == 7
+    assert lines[0].startswith("experiment_id,step,frequency_hz")
+    assert experiment["experiment_id"] in lines[1]
+
+    missing = client().get("/api/experiments/missing-experiment")
+    assert missing.status_code == 404
+
+
+def test_trials_include_optional_provenance_fields() -> None:
+    response = client().get("/api/datasets/demo/trials")
+    assert response.status_code == 200
+    first = response.json()[0]
+    assert "stimulation_duration_s" in first
+    assert "neural_channel" in first
+    assert "source_trial_id" in first
+
+
+def test_json_report_export_converts_sparse_grid_nan_to_null(monkeypatch) -> None:
+    import bios_api.exports as exports
+
+    original = exports.dose_response_matrix
+
+    def sparse_matrix():
+        return {
+            "frequencies_hz": [2.0, 10.0],
+            "currents_ma": [0.25, 1.0],
+            "cardiac_response_bpm": [[-1.0, np.nan], [np.nan, -4.0]],
+            "neural_response": [[0.1, np.nan], [np.nan, 0.4]],
+            "trial_counts": [[1, 0], [0, 1]],
+        }
+
+    monkeypatch.setattr(exports, "dose_response_matrix", sparse_matrix)
+    try:
+        response = client().get("/api/export/report.json")
+        assert response.status_code == 200
+        body = response.json()
+        assert body["dose_response"]["cardiac_response_bpm"] == [[-1.0, None], [None, -4.0]]
+    finally:
+        monkeypatch.setattr(exports, "dose_response_matrix", original)

@@ -7,7 +7,14 @@ import numpy as np
 
 
 @dataclass(frozen=True)
-class SyntheticTrial:
+class TrialRecording:
+    """Canonical local synchronized trial representation.
+
+    The arrays share one derived sample rate and time origin. Optional source
+    metadata preserves provenance and stimulation parameters without making the
+    local schema specific to one external archive layout.
+    """
+
     subject_id: str
     trial_id: str
     frequency_hz: float
@@ -16,6 +23,19 @@ class SyntheticTrial:
     stimulation_onset_s: float
     neural: np.ndarray
     ecg: np.ndarray
+    stimulation_duration_s: float | None = None
+    pulse_width_us: float | None = None
+    polarity: str | None = None
+    stim_shape: str | None = None
+    neural_channel: str | None = None
+    ecg_column: str | None = None
+    source_trial_id: str | None = None
+    source_path: str | None = None
+    source_ecg_sample_rate_hz: float | None = None
+    source_neural_sample_rate_hz: float | None = None
+
+
+SyntheticTrial = TrialRecording
 
 
 def _response_magnitude(frequency_hz: float, current_ma: float, subject_shift: float) -> float:

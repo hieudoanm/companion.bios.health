@@ -2,7 +2,7 @@ import Image from 'next/image';
 const principles = [
   {
     title: 'Local-first',
-    body: 'Pennsieve inventory/cache tooling, dataset indexing, analysis, visualization, reports, and optimizer experiments run without accounts, telemetry, or cloud processing.',
+    body: 'Pennsieve inventory/cache tooling, source-HDF5 normalization, dataset indexing, analysis, visualization, reports, and optimizer experiments run without accounts, telemetry, or cloud processing.',
   },
   {
     title: 'Transparent biomarkers',
@@ -14,7 +14,7 @@ const principles = [
   },
   {
     title: 'Optimization sandbox',
-    body: 'Gaussian-process surrogates, expected-improvement acquisition, and deterministic multi-seed regret benchmarks provide a safe offline playground for dose-optimization ideas.',
+    body: 'Gaussian-process surrogates, expected-improvement acquisition, persistent experiment journals, and deterministic multi-seed regret benchmarks provide a safe offline playground for dose-optimization ideas.',
   },
 ];
 
@@ -112,8 +112,9 @@ export default function Home() {
           <p className="mt-4 leading-7 text-slate-300">
             The project follows the architecture suggested by modern neuromodulation products: a
             TypeScript scientific interface, an async Python analysis layer, explicit data
-            contracts, reproducible local storage, versioned HDF5 exchange artifacts, CSV/JSON
-            reports, and testable optimization primitives.
+            contracts, reproducible local storage, versioned HDF5 exchange artifacts, real
+            source-data normalization, persistent experiment evidence, CSV/JSON reports, and
+            testable optimization primitives.
           </p>
         </div>
         <div className="panel rounded-2xl p-5">

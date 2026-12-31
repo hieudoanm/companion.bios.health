@@ -1,9 +1,9 @@
 """HDF5 trial-store exchange format.
 
-This module establishes the local immutable-HDF5 boundary used before the full
-Pennsieve importer. The schema is intentionally simple and explicit so derived
-stores can be validated, regenerated, and exchanged without copying the large
-external source archive.
+This module establishes the local immutable-HDF5 boundary used by demo exports
+and normalized external datasets. The schema is intentionally simple and explicit
+so derived stores can be validated, regenerated, and exchanged without copying
+the large external source archive.
 """
 
 import argparse
@@ -32,6 +32,22 @@ def _float_attr(value: object, name: str) -> float:
     raise TypeError(f"HDF5 attribute {name} must be numeric")
 
 
+OPTIONAL_TEXT_ATTRIBUTES = (
+    "polarity",
+    "stim_shape",
+    "neural_channel",
+    "ecg_column",
+    "source_trial_id",
+    "source_path",
+)
+OPTIONAL_FLOAT_ATTRIBUTES = (
+    "stimulation_duration_s",
+    "pulse_width_us",
+    "source_ecg_sample_rate_hz",
+    "source_neural_sample_rate_hz",
+)
+
+
 def write_trials_hdf5(path: str | Path, trials: Iterable[SyntheticTrial]) -> Path:
     """Write trials to a schema-versioned HDF5 store and return its path."""
 
@@ -53,6 +69,14 @@ def write_trials_hdf5(path: str | Path, trials: Iterable[SyntheticTrial]) -> Pat
             group.attrs["current_ma"] = trial.current_ma
             group.attrs["sample_rate_hz"] = trial.sample_rate_hz
             group.attrs["stimulation_onset_s"] = trial.stimulation_onset_s
+            for name in OPTIONAL_TEXT_ATTRIBUTES:
+                value = getattr(trial, name)
+                if value is not None:
+                    group.attrs[name] = value
+            for name in OPTIONAL_FLOAT_ATTRIBUTES:
+                value = getattr(trial, name)
+                if value is not None:
+                    group.attrs[name] = value
             group.create_dataset("ecg", data=trial.ecg, compression="gzip", compression_opts=4)
             group.create_dataset(
                 "neural",
@@ -90,6 +114,14 @@ def read_trials_hdf5(path: str | Path) -> tuple[SyntheticTrial, ...]:
                 h5py.Dataset,
             ):
                 raise ValueError(f"trial group {key} is missing ecg or neural datasets")
+            optional_text = {
+                name: (_text_attr(group.attrs[name], name) if name in group.attrs else None)
+                for name in OPTIONAL_TEXT_ATTRIBUTES
+            }
+            optional_float = {
+                name: (_float_attr(group.attrs[name], name) if name in group.attrs else None)
+                for name in OPTIONAL_FLOAT_ATTRIBUTES
+            }
             trials.append(
                 SyntheticTrial(
                     subject_id=_text_attr(group.attrs["subject_id"], "subject_id"),
@@ -103,6 +135,16 @@ def read_trials_hdf5(path: str | Path) -> tuple[SyntheticTrial, ...]:
                     ),
                     ecg=np.asarray(ecg_dataset[()], dtype=np.float64),
                     neural=np.asarray(neural_dataset[()], dtype=np.float64),
+                    stimulation_duration_s=optional_float["stimulation_duration_s"],
+                    pulse_width_us=optional_float["pulse_width_us"],
+                    polarity=optional_text["polarity"],
+                    stim_shape=optional_text["stim_shape"],
+                    neural_channel=optional_text["neural_channel"],
+                    ecg_column=optional_text["ecg_column"],
+                    source_trial_id=optional_text["source_trial_id"],
+                    source_path=optional_text["source_path"],
+                    source_ecg_sample_rate_hz=optional_float["source_ecg_sample_rate_hz"],
+                    source_neural_sample_rate_hz=optional_float["source_neural_sample_rate_hz"],
                 )
             )
     if not trials:

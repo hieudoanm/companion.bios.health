@@ -18,6 +18,14 @@ BIOS Companion is independent community software. It is not affiliated with or e
 | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | ![Dose-response view](packages/apps/cross/tauri/screenshots/02-dose-response-desktop.png) | ![Optimizer proposal](packages/apps/cross/tauri/screenshots/04-optimizer-proposal-desktop.png) |
 
+| GP posterior uncertainty                                                                      | Expected-improvement acquisition                                                              |
+| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| ![Uncertainty surface](packages/apps/cross/tauri/screenshots/20-dose-uncertainty-desktop.png) | ![Acquisition surface](packages/apps/cross/tauri/screenshots/21-dose-acquisition-desktop.png) |
+
+| Offline optimization episode                                                                                | Persistent experiment journal                                                                 |
+| ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| ![Optimization episode chart](packages/apps/cross/tauri/screenshots/22-optimizer-episode-chart-desktop.png) | ![Experiment journal](packages/apps/cross/tauri/screenshots/24-optimizer-journal-desktop.png) |
+
 | Search-strategy benchmark                                                          | Pennsieve acquisition cache                                                                       |
 | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | ![Benchmark view](packages/apps/cross/tauri/screenshots/05-benchmarks-desktop.png) | ![Pennsieve cache view](packages/apps/cross/tauri/screenshots/09-dataset-acquisition-desktop.png) |
@@ -26,7 +34,11 @@ BIOS Companion is independent community software. It is not affiliated with or e
 | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | ![Mobile dataset view](packages/apps/cross/tauri/screenshots/10-dataset-mobile.png) | ![Mobile signals view](packages/apps/cross/tauri/screenshots/11-signals-mobile.png) |
 
-Additional deterministic captures live in [`packages/apps/cross/tauri/screenshots/`](packages/apps/cross/tauri/screenshots/).
+| Mobile dose response                                                                       | Mobile optimizer                                                                   |
+| ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| ![Mobile dose response](packages/apps/cross/tauri/screenshots/12-dose-response-mobile.png) | ![Mobile optimizer](packages/apps/cross/tauri/screenshots/13-optimizer-mobile.png) |
+
+The full capture set includes 30 deterministic workbench images covering desktop, mobile, full-page, dose-surface, optimizer-evidence, benchmark, and acquisition states in [`packages/apps/cross/tauri/screenshots/`](packages/apps/cross/tauri/screenshots/).
 
 ### Landing site
 
@@ -36,9 +48,9 @@ Mobile and full-page landing captures live in [`packages/landing/screenshots/`](
 
 ## Product surfaces
 
-- **Cross-platform workbench** — one React + TypeScript + Vite scientific UI in a thin Tauri shell for trial inspection, synchronized signal review, dose-response surfaces, optimizer experiments, and search-strategy benchmarks.
-- **Local analysis service** — FastAPI + Pydantic service exposing dataset, signal-analysis, optimization, benchmark, CSV export, and JSON report endpoints.
-- **Python scientific core** — inspectable NumPy/SciPy signal-processing, dose-response, Gaussian-process optimization, multi-seed benchmark, HDF5 exchange, and Pennsieve acquisition libraries.
+- **Cross-platform workbench** — one React + TypeScript + Vite scientific UI in a thin Tauri shell for trial inspection, synchronized signal review, observed/GP dose-response surfaces, persistent optimizer experiments, and search-strategy benchmarks.
+- **Local analysis service** — FastAPI + Pydantic service exposing dataset, signal-analysis, response-surface, experiment-journal, optimization, benchmark, CSV export, and JSON report endpoints.
+- **Python scientific core** — inspectable NumPy/SciPy signal-processing, dose-response, Gaussian-process optimization, multi-seed benchmark, HDF5 exchange, Pennsieve acquisition, and source-HDF5 normalization libraries.
 - **Landing site** — static Next.js site explaining scope, data provenance, methods, and guardrails.
 
 ## Repository layout
@@ -53,7 +65,7 @@ packages/
   libs/
     python/
       bioscore/    # signal processing, dose response, optimization, benchmarks
-      biosdata/    # manifests, Pennsieve cache, HDF5 stores, synthetic/demo data
+      biosdata/    # manifests, Pennsieve cache/import, HDF5 stores, synthetic/demo data
   landing/         # Next.js static-export landing site
 assets/            # canonical branding sources and generated rasters/icons
 docs/              # numbered product and engineering specification
@@ -101,6 +113,19 @@ BIOS_HDF5_TRIAL_STORE=/tmp/bios-demo-trials.h5 uv run bios-api
 
 The exported HDF5 file is a regenerable development artifact and should not be committed.
 
+### Real Pennsieve HDF5 normalization
+
+After downloading large source payloads with `uv run biosdata-pennsieve download --include-large`, convert a subject-level source file into the canonical local store:
+
+```bash
+cd packages/libs/python/biosdata
+uv run biosdata-import-pennsieve \
+  ~/.cache/bios-companion/pennsieve-349/version-1/raw/files/primary/sub-2/subject-2.hdf5 \
+  /tmp/bios-pennsieve-subject-2-5khz.h5 --force
+```
+
+The importer extracts named ECG/neural matrix columns, detects stimulation onset from `stim_timing`, resamples both channels to a shared 5 kHz default representation, and preserves protocol/provenance metadata. Use `--max-trials 2 --dry-run` for a fast structural smoke test before converting a large file.
+
 ### Desktop shell
 
 ```bash
@@ -133,7 +158,7 @@ pnpm screenshots
 
 The public source dataset contains porcine experimental data. BIOS Companion is a research and education tool for inspecting that data and algorithms derived from it. It must not be presented as a human clinical tool, a medical device, or a system for selecting patient stimulation parameters.
 
-The current workbench uses deterministic synthetic demo trials while the real Pennsieve HDF5 import/cache/indexing pipeline remains a future milestone. Screenshots therefore demonstrate the analysis path, not experimental evidence.
+By default the workbench uses deterministic synthetic demo trials so screenshots and tests remain small and reproducible. The Pennsieve acquisition and HDF5 normalization pipeline can produce a compatible local trial store, but those large derived artifacts are user-local caches and are not committed. Workbench screenshots therefore demonstrate the analysis path with fixtures, not experimental evidence.
 
 ## License
 

@@ -1,1 +1,1 @@
-{"schema_version":"bioscompanion.pennsieve-cache.v1","dataset_id":349,"version_id":1,"populated":false,"cache_dir":"/Users/hieudoan/.cache/bios-companion/pennsieve-349/version-1/raw","file_count":0,"total_bytes":0}
+{"schema_version":"bioscompanion.pennsieve-cache.v1","dataset_id":349,"version_id":1,"populated":true,"cache_dir":"/tmp/bios-companion-fixture-cache/pennsieve-349/version-1/raw","file_count":20,"total_bytes":158228}

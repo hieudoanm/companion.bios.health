@@ -35,6 +35,20 @@ export function SignalsPage({ trials, selectedTrialId, onSelectTrial }: SignalsP
     };
   }, [selectedTrialId]);
 
+  const hasProvenance = detail
+    ? [
+        detail.stimulation_duration_s,
+        detail.pulse_width_us,
+        detail.polarity,
+        detail.stim_shape,
+        detail.neural_channel,
+        detail.ecg_column,
+        detail.source_trial_id,
+        detail.source_ecg_sample_rate_hz,
+        detail.source_neural_sample_rate_hz,
+      ].some((value) => value !== null && value !== undefined)
+    : false;
+
   return (
     <div className="grid gap-5">
       <div className="scientific-panel rounded-xl p-4">
@@ -71,6 +85,52 @@ export function SignalsPage({ trials, selectedTrialId, onSelectTrial }: SignalsP
               }
             />
           </div>
+          {hasProvenance ? (
+            <section className="scientific-panel rounded-xl p-5">
+              <div className="font-mono text-xs tracking-wide text-teal-300 uppercase">
+                Trial provenance and stimulation parameters
+              </div>
+              <dl className="mt-4 grid gap-3 font-mono text-xs text-slate-400 sm:grid-cols-2 lg:grid-cols-4">
+                <div>
+                  <dt className="text-slate-500">train duration</dt>
+                  <dd className="mt-1 text-sm text-slate-200">
+                    {detail.stimulation_duration_s?.toFixed(1) ?? '—'} s
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-slate-500">pulse width</dt>
+                  <dd className="mt-1 text-sm text-slate-200">
+                    {detail.pulse_width_us?.toFixed(0) ?? '—'} µs
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-slate-500">polarity / shape</dt>
+                  <dd className="mt-1 text-sm text-slate-200">
+                    {detail.polarity ?? '—'} · {detail.stim_shape ?? '—'}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-slate-500">neural / ECG channel</dt>
+                  <dd className="mt-1 text-sm text-slate-200">
+                    {detail.neural_channel ?? 'synthetic'} · {detail.ecg_column ?? 'synthetic'}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-slate-500">source rates</dt>
+                  <dd className="mt-1 text-sm text-slate-200">
+                    ECG {detail.source_ecg_sample_rate_hz?.toFixed(0) ?? '—'} Hz · neural{' '}
+                    {detail.source_neural_sample_rate_hz?.toFixed(0) ?? '—'} Hz
+                  </dd>
+                </div>
+                <div className="sm:col-span-2 lg:col-span-3">
+                  <dt className="text-slate-500">source trial</dt>
+                  <dd className="mt-1 text-sm break-all text-slate-200">
+                    {detail.source_trial_id ?? 'deterministic synthetic trial'}
+                  </dd>
+                </div>
+              </dl>
+            </section>
+          ) : null}
           <SignalTrace
             title="ECG"
             time={detail.time_s}

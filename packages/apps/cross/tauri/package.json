@@ -24,7 +24,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "e2e:screenshots": "node e2e/screenshots.mjs"
+    "e2e:screenshots": "node e2e/screenshots.mjs",
+    "e2e:fixtures": "python3 e2e/write_fixtures.py"
   },
   "dependencies": {
     "react": "19.3.1",

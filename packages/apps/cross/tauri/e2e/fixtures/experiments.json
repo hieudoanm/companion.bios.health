@@ -1,0 +1,1 @@
+[{"experiment_id":"opt-2026-12-31T102646817541Z-273e4b7f","created_at":"2026-12-31T10:26:46.817541Z","kind":"gp-expected-improvement","status":"completed","budget":8,"seed":42,"best_response_bpm":-22.937953326032734,"best_frequency_hz":20.0,"best_current_ma":2.5,"final_regret_bpm":0.0}]

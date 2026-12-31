@@ -52,6 +52,16 @@ def analyze_trial(trial: SyntheticTrial) -> TrialSummary:
             window_start_ms=neural.window_start_ms,
             window_end_ms=neural.window_end_ms,
         ),
+        stimulation_duration_s=trial.stimulation_duration_s,
+        pulse_width_us=trial.pulse_width_us,
+        polarity=trial.polarity,
+        stim_shape=trial.stim_shape,
+        neural_channel=trial.neural_channel,
+        ecg_column=trial.ecg_column,
+        source_trial_id=trial.source_trial_id,
+        source_path=trial.source_path,
+        source_ecg_sample_rate_hz=trial.source_ecg_sample_rate_hz,
+        source_neural_sample_rate_hz=trial.source_neural_sample_rate_hz,
     )
 
 
@@ -104,6 +114,21 @@ def dose_response_matrix() -> ResponseMatrix:
         for summary in trial_summaries()
     ]
     return build_response_matrix(observations)
+
+
+def response_oracle() -> tuple[np.ndarray, np.ndarray]:
+    """Return finite mean cardiac-response grid cells as optimization oracle arrays."""
+
+    matrix = dose_response_matrix()
+    parameters: list[list[float]] = []
+    responses: list[float] = []
+    for row, frequency in enumerate(matrix["frequencies_hz"]):
+        for column, current in enumerate(matrix["currents_ma"]):
+            value = matrix["cardiac_response_bpm"][row][column]
+            if np.isfinite(value):
+                parameters.append([frequency, current])
+                responses.append(float(value))
+    return np.asarray(parameters, dtype=np.float64), np.asarray(responses, dtype=np.float64)
 
 
 def downsample(values: np.ndarray, maximum_points: int = 1_500) -> tuple[np.ndarray, bool]:

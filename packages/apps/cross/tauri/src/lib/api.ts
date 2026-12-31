@@ -2,8 +2,11 @@ import type {
   DatasetManifest,
   DoseResponseMatrix,
   MultiSeedBenchmark,
+  ExperimentSummary,
+  OptimizationEpisode,
   OptimizationResult,
   PennsieveCacheStatus,
+  ResponseSurface,
   BenchmarkReport,
   TrialDetail,
   TrialSource,
@@ -34,10 +37,16 @@ export const api = {
   trial: (trialId: string) =>
     getJson<TrialDetail>(`/api/datasets/demo/trials/${encodeURIComponent(trialId)}`),
   doseResponse: () => getJson<DoseResponseMatrix>('/api/datasets/demo/dose-response'),
+  responseSurface: () => getJson<ResponseSurface>('/api/datasets/demo/response-surface'),
   source: () => getJson<TrialSource>('/api/datasets/demo/source'),
   benchmarks: () => getJson<BenchmarkReport>('/api/datasets/demo/benchmarks'),
   multiseedBenchmarks: () => getJson<MultiSeedBenchmark>('/api/datasets/demo/benchmarks/multiseed'),
   pennsieveCache: () => getJson<PennsieveCacheStatus>('/api/datasets/pennsieve/cache'),
+  experiments: () => getJson<ExperimentSummary[]>('/api/experiments'),
+  experiment: (experimentId: string) =>
+    getJson<OptimizationEpisode>(`/api/experiments/${encodeURIComponent(experimentId)}`),
+  runExperiment: (body: { budget: number; seed: number | null; maximize: boolean }) =>
+    postJson<typeof body, OptimizationEpisode>('/api/experiments/optimization', body),
   exportUrl: (path: string) => `${API_URL}${path}`,
   optimize: (body: {
     parameters: number[][];

@@ -50,6 +50,10 @@ async function routeApi(page) {
   const trialsCsv = await fixture('trials.csv');
   const multiseedBenchmarks = await fixture('benchmarks-multiseed.json');
   const pennsieveCache = await fixture('pennsieve-cache.json');
+  const responseSurface = await fixture('response-surface.json');
+  const experiments = await fixture('experiments.json');
+  const experiment = await fixture('experiment.json');
+  const experimentStepsCsv = await fixture('experiment-steps.csv');
   const benchmarksCsv = await fixture('benchmarks.csv');
 
   await page.route('http://127.0.0.1:8000/api/**', async (route) => {
@@ -58,6 +62,8 @@ async function routeApi(page) {
     let body = null;
     if (request.method() === 'POST' && pathname === '/api/optimization/bayesian') {
       body = optimization;
+    } else if (request.method() === 'POST' && pathname === '/api/experiments/optimization') {
+      body = experiment;
     } else if (request.method() === 'GET' && pathname === '/api/datasets') {
       body = datasets;
     } else if (request.method() === 'GET' && pathname === '/api/datasets/demo/trials') {
@@ -66,6 +72,8 @@ async function routeApi(page) {
       body = trialDetail;
     } else if (request.method() === 'GET' && pathname === '/api/datasets/demo/dose-response') {
       body = doseResponse;
+    } else if (request.method() === 'GET' && pathname === '/api/datasets/demo/response-surface') {
+      body = responseSurface;
     } else if (request.method() === 'GET' && pathname === '/api/datasets/demo/source') {
       body = source;
     } else if (request.method() === 'GET' && pathname === '/api/datasets/demo/benchmarks') {
@@ -77,6 +85,21 @@ async function routeApi(page) {
       body = multiseedBenchmarks;
     } else if (request.method() === 'GET' && pathname === '/api/datasets/pennsieve/cache') {
       body = pennsieveCache;
+    } else if (request.method() === 'GET' && pathname === '/api/experiments') {
+      body = experiments;
+    } else if (
+      request.method() === 'GET' &&
+      pathname.startsWith('/api/experiments/') &&
+      pathname.endsWith('/steps.csv')
+    ) {
+      await route.fulfill({
+        status: 200,
+        contentType: 'text/csv; charset=utf-8',
+        body: experimentStepsCsv,
+      });
+      return;
+    } else if (request.method() === 'GET' && pathname.startsWith('/api/experiments/')) {
+      body = experiment;
     } else if (request.method() === 'GET' && pathname === '/api/export/report.json') {
       body = report;
     } else if (request.method() === 'GET' && pathname === '/api/export/trials.csv') {
@@ -170,12 +193,30 @@ try {
   await desktop.page.getByRole('button', { name: 'Dose response' }).click();
   await desktop.page.locator('button[title]').first().click();
   await capture(desktop.page, '02-dose-response-desktop.png');
+  await desktop.page.getByRole('button', { name: 'Neural amplitude' }).click();
+  await capture(desktop.page, '18-dose-neural-desktop.png');
+  await desktop.page.getByRole('button', { name: 'GP mean' }).click();
+  await capture(desktop.page, '19-dose-gp-mean-desktop.png');
+  await desktop.page.getByRole('button', { name: 'Uncertainty' }).click();
+  await capture(desktop.page, '20-dose-uncertainty-desktop.png');
+  await desktop.page.getByRole('button', { name: 'Acquisition' }).click();
+  await capture(desktop.page, '21-dose-acquisition-desktop.png');
 
   await desktop.page.getByRole('button', { name: 'Optimizer' }).click();
+  await desktop.page.getByText('Prediction trace').waitFor();
   await capture(desktop.page, '03-optimizer-desktop.png');
   await desktop.page.getByRole('button', { name: 'Propose next dose' }).click();
   await desktop.page.getByText('predicted mean:', { exact: false }).waitFor();
   await capture(desktop.page, '04-optimizer-proposal-desktop.png');
+  await desktop.page
+    .getByText('Oracle evaluations and best-so-far response')
+    .scrollIntoViewIfNeeded();
+  await capture(desktop.page, '22-optimizer-episode-chart-desktop.png');
+  await desktop.page.getByText('Prediction trace').scrollIntoViewIfNeeded();
+  await capture(desktop.page, '23-optimizer-prediction-trace-desktop.png');
+  await desktop.page.getByText('Experiment journal').scrollIntoViewIfNeeded();
+  await capture(desktop.page, '24-optimizer-journal-desktop.png');
+  await desktop.page.evaluate(() => window.scrollTo(0, 0));
 
   await desktop.page.getByRole('button', { name: 'Benchmarks' }).click();
   await desktop.page.getByText('Simple regret by oracle evaluation').waitFor();
@@ -195,17 +236,25 @@ try {
     hasTouch: true,
   });
   await capture(mobile.page, '10-dataset-mobile.png');
+  await capture(mobile.page, '25-dataset-full-mobile.png', { fullPage: true });
   await mobile.page.getByRole('button', { name: 'Signals' }).click();
   await mobile.page.getByText('R peaks', { exact: true }).waitFor();
   await mobile.page.waitForTimeout(500);
   await capture(mobile.page, '11-signals-mobile.png');
+  await capture(mobile.page, '26-signals-full-mobile.png', { fullPage: true });
   await mobile.page.getByRole('button', { name: 'Dose response' }).click();
   await mobile.page.waitForTimeout(500);
   await capture(mobile.page, '12-dose-response-mobile.png');
+  await mobile.page.getByRole('button', { name: 'Uncertainty' }).click();
+  await capture(mobile.page, '27-dose-uncertainty-mobile.png');
   await mobile.page.getByRole('button', { name: 'Optimizer' }).click();
+  await mobile.page.getByText('Prediction trace').waitFor();
   await mobile.page.getByRole('button', { name: 'Propose next dose' }).click();
   await mobile.page.getByText('predicted mean:', { exact: false }).waitFor();
   await capture(mobile.page, '13-optimizer-mobile.png');
+  await capture(mobile.page, '28-optimizer-full-mobile.png', { fullPage: true });
+  await mobile.page.getByText('Experiment journal').scrollIntoViewIfNeeded();
+  await capture(mobile.page, '29-optimizer-journal-mobile.png');
   await mobile.page.getByRole('button', { name: 'Benchmarks' }).click();
   await mobile.page.getByText('Simple regret by oracle evaluation').waitFor();
   await mobile.page.waitForTimeout(500);

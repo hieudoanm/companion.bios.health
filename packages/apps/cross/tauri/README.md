@@ -11,14 +11,16 @@ pnpm dev                  # Vite dev server on :1420
 pnpm build                # typecheck + production Vite build
 pnpm lint && pnpm typecheck && pnpm test
 pnpm tauri:dev            # desktop shell
+pnpm e2e:fixtures          # regenerate API fixtures through the real service
 pnpm e2e:screenshots      # deterministic production screenshots
 ```
 
 The UI expects the local FastAPI service on `http://127.0.0.1:8000` unless
 `VITE_BIOS_API_URL` overrides it. It includes dataset, signals, dose-response,
-optimizer, and benchmark views with acquisition-cache status and CSV/JSON export links. Screenshot captures
-intercept API requests with committed fixtures, so they do not require the
-Python service.
+optimizer, and benchmark views with acquisition-cache status, dense GP
+mean/uncertainty/acquisition surfaces, persistent experiment evidence, and
+CSV/JSON export links. Screenshot captures intercept API requests with committed
+fixtures, so they do not require the Python service.
 
 Mobile initialization commands follow the fleet-wide `cross/tauri` convention,
 but mobile packaging is not yet a supported product surface.

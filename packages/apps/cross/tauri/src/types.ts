@@ -42,6 +42,16 @@ export interface TrialSummary {
   stimulation_onset_s: number;
   ecg_analysis: ECGAnalysis;
   neural_analysis: NeuralAnalysis;
+  stimulation_duration_s?: number | null;
+  pulse_width_us?: number | null;
+  polarity?: string | null;
+  stim_shape?: string | null;
+  neural_channel?: string | null;
+  ecg_column?: string | null;
+  source_trial_id?: string | null;
+  source_path?: string | null;
+  source_ecg_sample_rate_hz?: number | null;
+  source_neural_sample_rate_hz?: number | null;
 }
 
 export interface TrialDetail extends TrialSummary {
@@ -54,8 +64,8 @@ export interface TrialDetail extends TrialSummary {
 export interface DoseResponseMatrix {
   frequencies_hz: number[];
   currents_ma: number[];
-  cardiac_response_bpm: number[][];
-  neural_response: number[][];
+  cardiac_response_bpm: (number | null)[][];
+  neural_response: (number | null)[][];
   trial_counts: number[][];
 }
 
@@ -136,4 +146,58 @@ export interface PennsieveCacheStatus {
   cache_dir: string;
   file_count: number;
   total_bytes: number;
+}
+
+export interface ResponseSurface {
+  schema_version: string;
+  objective: string;
+  frequencies_hz: number[];
+  currents_ma: number[];
+  gp_mean_bpm: number[][];
+  gp_std_bpm: number[][];
+  acquisition: number[][];
+}
+
+export interface OptimizationStep {
+  step: number;
+  frequency_hz: number;
+  current_ma: number;
+  response_bpm: number;
+  predicted_mean_bpm: number | null;
+  predicted_std_bpm: number | null;
+  acquisition: number | null;
+  best_response_bpm: number;
+  best_frequency_hz: number;
+  best_current_ma: number;
+  simple_regret_bpm: number;
+}
+
+export interface OptimizationEpisode {
+  schema_version: string;
+  experiment_id: string;
+  created_at: string;
+  status: string;
+  objective: string;
+  budget: number;
+  maximize: boolean;
+  seed: number | null;
+  best_response_bpm: number;
+  best_frequency_hz: number;
+  best_current_ma: number;
+  evaluations_to_best: number;
+  final_regret_bpm: number;
+  steps: OptimizationStep[];
+}
+
+export interface ExperimentSummary {
+  experiment_id: string;
+  created_at: string;
+  kind: string;
+  status: string;
+  budget: number;
+  seed: number | null;
+  best_response_bpm: number;
+  best_frequency_hz: number;
+  best_current_ma: number;
+  final_regret_bpm: number;
 }

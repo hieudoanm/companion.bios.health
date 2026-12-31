@@ -5,7 +5,7 @@ from functools import lru_cache
 import numpy as np
 from bioscore.benchmark import run_multiseed_benchmarks, run_search_benchmarks
 
-from bios_api.demo import dose_response_matrix
+from bios_api.demo import response_oracle
 from bios_api.models import (
     BenchmarkEpisodeModel,
     BenchmarkReportModel,
@@ -19,19 +19,6 @@ SCHEMA_VERSION = "bioscompanion.benchmark.v1"
 MULTISEED_SCHEMA_VERSION = "bioscompanion.multiseed-benchmark.v1"
 BENCHMARK_BUDGET = 8
 MULTISEED_SEEDS = (11, 23, 37, 42, 73, 101)
-
-
-def _response_oracle() -> tuple[np.ndarray, np.ndarray]:
-    matrix = dose_response_matrix()
-    parameters: list[list[float]] = []
-    responses: list[float] = []
-    for row, frequency in enumerate(matrix["frequencies_hz"]):
-        for column, current in enumerate(matrix["currents_ma"]):
-            value = matrix["cardiac_response_bpm"][row][column]
-            if np.isfinite(value):
-                parameters.append([frequency, current])
-                responses.append(float(value))
-    return np.asarray(parameters, dtype=np.float64), np.asarray(responses, dtype=np.float64)
 
 
 def _strategy_model(result) -> BenchmarkStrategyModel:
@@ -57,7 +44,7 @@ def _episode_model(result) -> BenchmarkEpisodeModel:
 def benchmark_report() -> BenchmarkReportModel:
     """Run grid/random/GP-guided search comparison over the mean response grid."""
 
-    x, y = _response_oracle()
+    x, y = response_oracle()
     optimum_index = int(np.argmin(y))
     results = run_search_benchmarks(
         x,
@@ -81,7 +68,7 @@ def benchmark_report() -> BenchmarkReportModel:
 def multiseed_benchmark_report() -> MultiSeedBenchmarkModel:
     """Run repeated seeded benchmark episodes and aggregate regret performance."""
 
-    x, y = _response_oracle()
+    x, y = response_oracle()
     report = run_multiseed_benchmarks(
         x,
         y,

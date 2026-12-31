@@ -126,6 +126,12 @@ uv run biosdata-pennsieve download`}</pre>
               explicit large-data opt-in
             </div>
             <pre className="overflow-x-auto text-xs leading-6 text-amber-100">{`uv run biosdata-pennsieve download --include-large`}</pre>
+            <div className="mt-3 mb-2 font-mono text-xs text-slate-500">
+              normalize a subject HDF5
+            </div>
+            <pre className="overflow-x-auto text-xs leading-6 text-sky-100">{`uv run biosdata-import-pennsieve \
+  ~/.cache/bios-companion/pennsieve-349/version-1/raw/files/primary/sub-2/subject-2.hdf5 \
+  /tmp/subject-2-5khz.h5 --target-rate 5000`}</pre>
             <p className="mt-3 font-mono text-[0.68rem] break-all text-slate-500">
               {cache.cache_dir}
             </p>
