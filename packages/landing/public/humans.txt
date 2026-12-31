@@ -1,0 +1,9 @@
+/* TEAM */
+Project: companion.bios.health
+Site: https://hieudoanm.github.io/companion.bios.health/
+Source: https://github.com/hieudoanm/companion.bios.health
+
+/* SITE */
+Last update: 2026/02/24
+Language: English
+Doctype: HTML5

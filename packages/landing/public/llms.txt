@@ -1,0 +1,12 @@
+# companion.bios.health
+
+> Independent local-first research workbench for vagus nerve stimulation data, cardiac responses, neural biomarkers, and dose-response optimization.
+
+## Pages
+
+- [Landing page](https://hieudoanm.github.io/companion.bios.health/)
+
+## Source
+
+- Repository: https://github.com/hieudoanm/companion.bios.health
+- Documentation: `docs/` in the repository when present
