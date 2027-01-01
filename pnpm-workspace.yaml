@@ -3,3 +3,5 @@ packages:
   - '!packages/**/out/**'
   - '!packages/**/.next/**'
   - '!packages/**/dist/**'
+
+minimumReleaseAge: 0
