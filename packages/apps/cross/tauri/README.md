@@ -1,4 +1,4 @@
-# @bios-companion/tauri
+# @companion.bios.health/tauri
 
 React 19 + Vite + TypeScript scientific workbench wrapped in a thin Tauri v2
 shell. This package is the single cross-platform application target for the

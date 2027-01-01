@@ -1,4 +1,4 @@
-# AGENTS.md — @bios-companion/landing
+# AGENTS.md — @companion.bios.health/landing
 
 Next.js static-export landing site deployed to GitHub Pages under
 `/companion.bios.health`.

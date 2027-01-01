@@ -21,7 +21,7 @@ pnpm install
 pnpm dev              # turbo dev
 pnpm lint && pnpm typecheck && pnpm test && pnpm build
 pnpm screenshots      # deterministic landing + workbench captures
-pnpm --filter @bios-companion/tauri e2e:fixtures  # regenerate committed API fixtures
+pnpm --filter @companion.bios.health/tauri e2e:fixtures  # regenerate committed API fixtures
 
 cd packages/libs/python/bioscore && uv sync --group dev && uv run pytest
 cd packages/server/api && uv sync --group dev && uv run pytest && uv run bios-api

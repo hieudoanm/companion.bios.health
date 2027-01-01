@@ -47,16 +47,16 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: ESLint
-        run: pnpm --filter @bios-companion/tauri lint
+        run: pnpm --filter @companion.bios.health/tauri lint
 
       - name: TypeScript typecheck
-        run: pnpm --filter @bios-companion/tauri typecheck
+        run: pnpm --filter @companion.bios.health/tauri typecheck
 
       - name: Unit tests
-        run: pnpm --filter @bios-companion/tauri test
+        run: pnpm --filter @companion.bios.health/tauri test
 
       - name: Production build
-        run: pnpm --filter @bios-companion/tauri build
+        run: pnpm --filter @companion.bios.health/tauri build
 
   rust:
     name: Tauri shell quality

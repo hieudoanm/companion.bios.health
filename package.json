@@ -1,5 +1,5 @@
 {
-  "name": "@bios-companion/workspace",
+  "name": "@companion.bios.health/workspace",
   "version": "0.0.1",
   "private": true,
   "description": "BIOS Companion \u2014 open local-first VNS neural dosing workbench",
@@ -23,7 +23,7 @@
     "prepare": "husky || true",
     "test:python": "make python-test",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && make python-test",
-    "screenshots": "pnpm --filter @bios-companion/landing e2e:screenshots && pnpm --filter @bios-companion/tauri e2e:screenshots"
+    "screenshots": "pnpm --filter @companion.bios.health/landing e2e:screenshots && pnpm --filter @companion.bios.health/tauri e2e:screenshots"
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",

@@ -1,4 +1,4 @@
-# AGENTS.md — @bios-companion/tauri
+# AGENTS.md — @companion.bios.health/tauri
 
 React 19 + Vite + TypeScript scientific workbench wrapped in a thin Tauri v2
 shell. This is the only application package; browser and desktop builds share
